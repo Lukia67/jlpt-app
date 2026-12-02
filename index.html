@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141417">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Renshuu">
+<title>Renshuu JLPT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#141417; --card:#1f1f24; --card2:#29292f; --line:#34343c;
+  --text:#ededf1; --muted:#8e8e99; --accent:#e5533d; --accent-soft:#3a201c;
+  --good:#3fb97a; --good-soft:#163426; --bad:#e5533d; --bad-soft:#3a1d1a;
+  --amber:#e9a23b; --amber-soft:#342915; --blue:#5b8def; --blue-soft:#1b2537;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overscroll-behavior:none}
+.jp{font-family:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default}
+.screen{display:none;width:100%;max-width:560px;margin:0 auto;min-height:100%;padding:14px 18px 22px;flex-direction:column}
+.screen.active{display:flex}
+.grow{flex:1}
+
+/* ---------- En-têtes ---------- */
+.brand{display:flex;align-items:center;gap:12px;margin:16px 0 4px}
+.seal{width:48px;height:48px;border-radius:13px;background:var(--accent);display:grid;place-items:center;
+  font-size:27px;font-weight:700;color:#fff;flex:none}
+h1{font-size:25px;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px;margin:2px 0 0}
+.chip{margin-left:auto;padding:7px 12px;border-radius:999px;background:var(--card);font-weight:600;font-size:14px;
+  display:flex;align-items:center;gap:6px}
+.chip small{color:var(--muted);font-weight:500;font-size:11.5px}
+.label{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:26px 0 10px;font-weight:600}
+.navbar{display:flex;align-items:center;gap:8px;height:46px;margin-bottom:4px}
+.back{width:42px;height:42px;display:grid;place-items:center;font-size:30px;color:var(--muted);margin-left:-10px;line-height:1}
+.navbar h2{margin:0;font-size:19px;font-weight:700}
+
+/* ---------- Accueil ---------- */
+.modules{display:grid;gap:12px}
+.module{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:var(--card);text-align:left;width:100%}
+.module .ic{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:29px;flex:none;background:var(--accent-soft);color:var(--accent)}
+.module b{display:block;font-size:17px;margin-bottom:3px}
+.module .desc{color:var(--muted);font-size:13.5px}
+.module .meta{flex:1;min-width:0}
+.module .arrow{color:var(--muted);font-size:24px}
+.module.soon{opacity:.45}
+.module.soon .ic{background:var(--card2);color:var(--muted)}
+.tag-soon{font-size:11px;font-weight:600;color:var(--muted);background:var(--card2);padding:3px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.bar{height:7px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;background:var(--good);width:0;transition:width .4s}
+.credits{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.5;margin-top:22px}
+.credits a{color:var(--muted)}
+
+.about-card{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:12px}
+.about-k{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.about-v{font-size:18px;font-weight:600;margin-top:4px}
+.about-v.small{font-size:14.5px;font-weight:400;line-height:1.5}
+.about-v a{color:var(--text)}
+/* ---------- Réglages ---------- */
+.ex-list{display:grid;gap:10px}
+.ex{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:var(--card);border:2px solid transparent;text-align:left;width:100%}
+.ex.sel{border-color:var(--accent);background:#25201f}
+.ex .ex-ic{width:52px;height:52px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:24px;flex:none}
+.ex b{display:block;font-size:16.5px;margin-bottom:2px}
+.ex span{color:var(--muted);font-size:13.5px}
+.ex .cnt{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);flex:none;line-height:1.3}
+.ex .cnt strong{display:block;color:var(--text);font-size:15px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-radius:14px;padding:4px;gap:4px}
+.seg button{padding:12px 0;border-radius:10px;font-weight:600;font-size:16px;color:var(--muted)}
+.seg button.sel{background:var(--card2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+.hint{font-size:13px;color:var(--muted);margin-top:9px;line-height:1.45}
+.btn{width:100%;padding:17px;border-radius:16px;font-size:17px;font-weight:600;margin-top:12px;transition:transform .08s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-ghost{background:var(--card);color:var(--text)}
+.btn:active,.choice:active,.module:active,.ex:active,.pill:active{transform:scale(.98)}
+.link{color:var(--muted);font-size:13px;text-decoration:underline;margin:16px auto 0;display:block}
+
+.seg button{font-size:15px}
+.kgrid{margin-top:10px;max-height:272px;overflow-y:auto;border-radius:16px;background:var(--card);padding:6px;-webkit-overflow-scrolling:touch}
+.kgrid:empty{display:none}
+.kgrid.full{max-height:none;overflow:visible}
+.kblock .klabel{font-size:12px;color:var(--accent);padding:6px 10px 0;font-weight:600}
+.kblock{display:block;width:100%;border:2px solid transparent;border-radius:12px;padding:0;margin-bottom:3px;text-align:left}
+.kblock.sel{border-color:var(--accent);background:#25201f}
+.krow{display:grid;grid-template-columns:repeat(5,1fr)}
+.kc{font-size:23px;line-height:1;padding:9px 0;text-align:center;white-space:nowrap}
+.kc.m{color:var(--good)}
+.kblock .kmeta{font-size:11.5px;color:var(--muted);padding:0 8px 4px}
+.kpad{display:flex;flex-direction:column;gap:5px}
+.kgrid50{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.kmods{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.kk{height:clamp(34px,5.4vh,44px);border-radius:9px;background:var(--card);font-size:clamp(16px,4.6vw,20px);display:grid;place-items:center;padding:0;transition:background .1s}
+.kk:active{background:var(--card2)}
+.kk.mod{background:var(--card2);color:var(--muted);font-size:18px}
+.kk.mod.big{font-size:30px;color:var(--text)}
+.kk:disabled{opacity:.4}
+.kana-preview.caret::after{content:"";display:inline-block;width:2px;height:28px;background:var(--blue);margin-left:3px;vertical-align:-4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.field input{font-size:26px}
+.gtheme{display:flex;justify-content:space-between;align-items:center;padding:12px 12px;font-size:15.5px}
+.gtheme small{color:var(--muted);font-size:12.5px}.gtheme small.ok{color:var(--good)}
+.gtag{font-size:12.5px;color:var(--muted);background:var(--card);border-radius:999px;padding:4px 12px;margin-bottom:14px}
+.blank{display:inline-block;min-width:2.6em;border-bottom:3px solid var(--accent);margin:0 4px;vertical-align:-2px;height:1.1em}
+.choices.gram{grid-template-columns:1fr}
+.choices.gram .choice{min-height:56px;flex-direction:row;justify-content:flex-start;gap:14px;padding:10px 16px}
+.choices.gram .main{font-size:20px;font-weight:500;text-align:left}
+.choice .num{width:28px;height:28px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:13px;color:var(--muted);flex:none}
+.gsent{font-size:17px;margin:4px 0 2px;line-height:1.6}.gsent u{text-decoration:none;border-bottom:2px solid var(--accent)}
+.gex{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+.grow-row{display:flex;align-items:stretch;gap:6px;margin-bottom:3px}
+.grow-row .kblock{flex:1;margin:0}
+.cours{flex:none;padding:0 12px;border-radius:10px;background:var(--blue-soft);color:var(--blue);font-size:13px;font-weight:600}
+.lesson{font-size:15.5px;line-height:1.6}
+.lesson p{margin:10px 0}.lesson ul{margin:6px 0 10px;padding-left:20px}.lesson li{margin:4px 0}
+.lesson h3{font-size:16px;margin:20px 0 6px}
+.lesson u{text-decoration:none;border-bottom:2px solid var(--accent)}
+.lesson .lx{background:var(--card);border-radius:12px;padding:10px 14px;margin:8px 0}
+.lesson .lx .jp{font-size:18px}.lesson .lfr{color:var(--muted);font-size:14px}
+.lesson table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14.5px;background:var(--card);border-radius:12px;overflow:hidden}
+.lesson th,.lesson td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+.lesson th{color:var(--muted);font-weight:600;font-size:12.5px}
+.lesson td.jp{font-size:16px}
+.lesson table.demo td,.lesson table.demo th{text-align:center}.lesson table.demo td:first-child{text-align:left;color:var(--muted);font-size:13px}
+.lesson .tip{background:var(--amber-soft);color:var(--amber);border-radius:10px;padding:8px 12px;font-size:14px}
+.lesson .pt{display:flex;align-items:baseline;gap:8px;margin:26px 0 2px;padding-top:14px;border-top:1px solid var(--line)}
+.lesson .pt:first-child{margin-top:4px;padding-top:0;border-top:0}
+.lesson .pt .jp{font-size:40px;font-weight:700;line-height:1;color:var(--text)}
+.lesson .pt .pr{font-size:15px;color:var(--muted);margin-right:10px}
+/* ---------- Quiz ---------- */
+#quiz{max-width:560px}
+.top{display:flex;align-items:center;gap:14px;height:44px;flex:none}
+.close{width:42px;height:42px;display:grid;place-items:center;color:var(--muted);font-size:24px;margin-left:-10px}
+.progress{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.count{font-size:14px;color:var(--muted);min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+.qbody{flex:1;display:flex;flex-direction:column;min-height:0}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0 14px;min-height:150px;text-align:center}
+.answer{display:flex;flex-direction:column}
+.kanji{font-size:clamp(110px,34vmin,200px);line-height:1.08;font-weight:500}
+.question{color:var(--muted);font-size:15.5px;margin-top:8px}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.lvl.easy{background:var(--good-soft);color:var(--good)}
+.lvl.hard{background:var(--accent-soft);color:var(--accent)}
+.streak{margin-top:10px;display:flex;gap:6px}
+.streak i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.streak i.on{background:var(--good)}
+.sentence{font-size:clamp(24px,6.6vw,32px);line-height:1.7;font-weight:500;max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
+.sentence u{text-decoration:none;border-bottom:3px solid var(--accent);padding:0 2px}
+.prompt-fr{font-size:clamp(28px,8vw,38px);font-weight:700;line-height:1.2}
+.prompt-kana{font-size:22px;color:var(--muted);margin-top:6px}
+
+.pills{display:flex;gap:10px;margin-bottom:12px}
+.pill{padding:12px 20px;border-radius:999px;font-size:16px;font-weight:500;transition:transform .08s}
+.pill.amber{background:var(--amber-soft);color:var(--amber)}
+.pill.blue{background:var(--blue-soft);color:var(--blue);flex:1}
+.pill.blue.solid{background:var(--accent);color:#fff}
+.pill:disabled{opacity:.35}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{min-height:100px;border-radius:16px;background:var(--card);padding:10px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;border:2px solid transparent;transition:background .15s,border-color .15s,transform .08s}
+.choice .main{font-size:20px;font-weight:600;line-height:1.25;text-align:center}
+.choice.kana .main{font-size:27px;font-weight:500}
+.choice .rom{font-size:13px;color:var(--muted)}
+.choice.good{background:var(--good-soft);border-color:var(--good)}
+.choice.bad{background:var(--bad-soft);border-color:var(--bad)}
+.choice.dim{opacity:.4}
+
+.typed{display:flex;flex-direction:column;gap:12px}
+.field{background:var(--card);border-radius:16px;padding:14px 16px;border:2px solid var(--line);transition:border-color .15s}
+.field:focus-within{border-color:var(--blue)}
+.field input{width:100%;background:none;border:0;outline:none;color:var(--text);font:inherit;font-size:20px;padding:0}
+.field input::placeholder{color:#5d5d66}
+.kana-preview{font-size:30px;min-height:44px;margin-top:6px;font-weight:500;letter-spacing:.02em}
+.kana-preview:empty::before{content:"かな";color:#45454d}
+.field.good{border-color:var(--good);background:var(--good-soft)}
+.field.bad{border-color:var(--bad);background:var(--bad-soft)}
+
+.padwrap{display:flex;flex-direction:column;align-items:center}
+.pad{width:min(100%,46vh,440px);aspect-ratio:1;border-radius:18px;background:var(--card);border:2px solid var(--line);
+  position:relative;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.pad svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pad .grid line{stroke:#2e2e35;stroke-width:.5;stroke-dasharray:2 2}
+.pad .grid line.sep{stroke:#3a3a43;stroke-width:1;stroke-dasharray:none}
+.pad.wide,.pad.wide~.pad-tools{width:min(100%,92vh,880px)}
+.pad .ghost path{stroke:#3a3a43}
+.pad .ghosttext{fill:#33333b}
+.pad path,.pad polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
+.pad .ink path{stroke:var(--text)}
+.pad .live polyline{stroke:var(--blue)}
+.pad .free polyline{stroke:var(--text)}
+.pad .wrong polyline{stroke:var(--bad);transition:opacity .5s}
+.pad .hintg path{stroke:var(--amber)}
+.pad .answerg text{fill:var(--accent);opacity:.55}
+.pad.ok{border-color:var(--good)}
+.pad.ko{border-color:var(--bad)}
+.scount{position:absolute;top:8px;right:12px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;pointer-events:none}
+.pad-msg{min-height:22px;font-size:14px;color:var(--amber);margin:8px 0 2px;text-align:center}
+.pad-tools{display:flex;gap:10px;width:min(100%,46vh,440px);margin-top:6px}
+.pad-tools .pill.amber{flex:none}
+.icon-btn.retry{width:auto;padding:0 16px;background:var(--blue-soft);color:var(--blue);font-size:15.5px;font-weight:600}
+.icon-btn{width:52px;height:46px;border-radius:999px;background:var(--card);display:grid;place-items:center;font-size:21px;color:var(--muted);flex:none;margin-left:auto}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+
+.feedback{margin-top:12px;border-radius:16px;padding:14px 16px;background:var(--card);display:none;gap:14px;align-items:flex-start}
+.feedback.show{display:flex}
+.feedback .fk{font-size:44px;line-height:1.1;flex:none;min-width:48px;text-align:center}
+.feedback .ft{flex:1;font-size:14.5px;line-height:1.45;min-width:0}
+.ft .verdict{font-size:15.5px;font-weight:700}
+.ft .verdict.ok{color:var(--good)} .ft .verdict.ko{color:var(--bad)}
+.mean{font-weight:600;margin:2px 0 3px}
+.rd{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:3px}
+.rd .jp{font-size:16px}
+.rm{color:var(--muted);font-size:12.5px}
+.tag{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
+  background:var(--card2);border-radius:6px;padding:2px 6px;min-width:36px;text-align:center}
+.ctx{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.ctx .jp{font-size:15.5px}
+.ctx u{text-decoration:none;border-bottom:2px solid var(--accent)}
+.next{padding:12px 16px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600;flex:none;align-self:center}
+.fb-actions{display:flex;flex-direction:column;gap:8px;flex:none;align-self:center}
+.fb-actions button{padding:11px 14px;border-radius:12px;font-weight:600;font-size:14.5px}
+.fb-actions .yes{background:var(--good-soft);color:var(--good)}
+.fb-actions .no{background:var(--bad-soft);color:var(--bad)}
+
+/* ---------- Résultats ---------- */
+.score{text-align:center;margin:28px 0 6px}
+.score .big{font-size:64px;font-weight:700;line-height:1}
+.score .big small{font-size:28px;color:var(--muted);font-weight:500}
+.score p{color:var(--muted);margin:10px 0 0;font-size:15px}
+.missed{display:grid;gap:8px}
+.miss{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:14px;padding:10px 14px}
+.miss .mk{font-size:34px;width:46px;text-align:center;flex:none}
+.miss .mt{font-size:14px;line-height:1.4;min-width:0}
+.perfect{background:var(--good-soft);color:var(--good);border-radius:14px;padding:14px;text-align:center;font-weight:500}
+
+/* ---------- Grands écrans (iPhone Duo déplié, tablette, paysage) ---------- */
+@media (min-width:700px) and (min-aspect-ratio:1/1){
+  #quiz{max-width:1040px}
+  .qbody{flex-direction:row;align-items:center;gap:36px}
+  .stage{flex:1;padding:0}
+  .answer{flex:1;max-width:500px}
+  .pad,.pad-tools{width:min(100%,62vh,500px)}
+}
+@media (max-height:640px){
+  .kanji{font-size:clamp(90px,24vmin,150px)}
+  .choice{min-height:80px}
+  .pad,.pad-tools{width:min(100%,40vh,440px)}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ ACCUEIL ============ -->
+<section class="screen active" id="home">
+  <div class="brand">
+    <div class="seal jp">練</div>
+    <div>
+      <h1>Renshuu JLPT</h1>
+      <p class="sub">S'entraîner, pas seulement se tester</p>
+    </div>
+    <div class="chip" title="N4 et N3 bientôt">N5 <small>▾</small></div>
+  </div>
+
+  <div class="label">Modules</div>
+  <div class="modules">
+    <button class="module" id="goKana">
+      <div class="ic jp">あ</div>
+      <div class="meta">
+        <b>Kana</b>
+        <div class="desc" id="kanaDesc">Hiragana et katakana</div>
+        <div class="bar"><i id="kanaBar"></i></div>
+      </div>
+      <div class="arrow">›</div>
+    </button>
+    <button class="module" id="goKanji">
+      <div class="ic jp">字</div>
+      <div class="meta">
+        <b>Kanji</b>
+        <div class="desc" id="kanjiDesc">106 kanji · sens, lecture, écriture</div>
+        <div class="bar"><i id="kanjiBar"></i></div>
+      </div>
+      <div class="arrow">›</div>
+    </button>
+    <button class="module soon" disabled>
+      <div class="ic jp">単</div>
+      <div class="meta"><b>Vocabulaire <span class="tag-soon">Bientôt</span></b><div class="desc">Les mots du N5, en contexte</div></div>
+    </button>
+    <button class="module" id="goGram">
+      <div class="ic jp">文</div>
+      <div class="meta">
+        <b>Grammaire</b>
+        <div class="desc" id="gramDesc">Particules, verbes, adjectifs…</div>
+        <div class="bar"><i id="gramBar"></i></div>
+      </div>
+      <div class="arrow">›</div>
+    </button>
+    <button class="module soon" disabled>
+      <div class="ic jp">本</div>
+      <div class="meta"><b>Lecture <span class="tag-soon">Bientôt</span></b><div class="desc">Petits textes et questions</div></div>
+    </button>
+    <button class="module soon" disabled>
+      <div class="ic jp">試</div>
+      <div class="meta"><b>Examen blanc <span class="tag-soon">Bientôt</span></b><div class="desc">Au format du vrai JLPT N5</div></div>
+    </button>
+
+  </div>
+
+  <div class="grow"></div>
+  <button class="link" id="aboutBtn">À propos</button>
+</section>
+
+<!-- ============ À PROPOS ============ -->
+<section class="screen" id="about">
+  <div class="navbar">
+    <button class="back" id="aboutBack" aria-label="Retour">‹</button>
+    <h2>À propos</h2>
+  </div>
+  <div class="brand" style="margin-top:18px">
+    <div class="seal jp">練</div>
+    <div><h1>Renshuu JLPT</h1><p class="sub">Version 1 · JLPT N5</p></div>
+  </div>
+  <div class="about-card"><div class="about-k">Développé par</div><div class="about-v">TRINH Duc Trung</div></div>
+  <div class="about-card"><div class="about-k">Tracés des kanji</div>
+    <div class="about-v small"><a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> © Ulrich Apel, sous licence <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</div></div>
+  <div class="about-card"><div class="about-k">Vos données</div>
+    <div class="about-v small">Aucun compte, aucune publicité. Votre progression est enregistrée uniquement sur cet appareil.</div></div>
+</section>
+
+<!-- ============ RÉGLAGES KANJI ============ -->
+<section class="screen" id="setup">
+  <div class="navbar">
+    <button class="back" id="backHome" aria-label="Retour">‹</button>
+    <h2 id="setupTitle">Kanji N5</h2>
+  </div>
+
+  <div id="scriptBox">
+    <div class="label" style="margin-top:10px">Kana</div>
+    <div class="seg" id="segScript"><button data-v="hira">Hiragana</button><button data-v="kata">Katakana</button><button data-v="mix">Hardcore 🔥</button></div>
+  </div>
+
+  <div class="label" style="margin-top:10px">Exercice</div>
+  <div class="ex-list">
+    <button class="ex" data-ex="sens">
+      <div class="ex-ic jp">山</div>
+      <div><b>Sens</b><span>Kanji → français</span></div>
+      <div class="cnt"><strong data-cnt="sens">0</strong>maîtrisés</div>
+    </button>
+    <button class="ex" data-ex="lecture">
+      <div class="ex-ic jp" style="font-size:18px" id="lecIc">やま</div>
+      <div><b>Lecture</b><span id="lecTxt">Kanji → lecture en kana</span></div>
+      <div class="cnt"><strong data-cnt="lecture">0</strong>maîtrisés</div>
+    </button>
+    <button class="ex" data-ex="gram">
+      <div class="ex-ic jp">は</div>
+      <div><b>Compléter la phrase</b><span>4 propositions, comme au JLPT</span></div>
+      <div class="cnt"><strong data-cnt="gram">0</strong>maîtrisées</div>
+    </button>
+    <button class="ex" data-ex="dessin">
+      <div class="ex-ic">✍️</div>
+      <div><b>Écriture</b><span id="desTxt">Dessiner le kanji au doigt</span></div>
+      <div class="cnt"><strong data-cnt="dessin">0</strong>maîtrisés</div>
+    </button>
+  </div>
+
+  <div class="label">Mode</div>
+  <div class="seg" id="segMode">
+    <button data-v="learn">Apprentissage</button><button data-v="serie">Série</button>
+  </div>
+  <div class="hint" id="modeHint"></div>
+
+  <div id="pickBox">
+    <div class="label">Lot</div>
+    <div class="seg" id="segPick"><button data-v="auto">Suite automatique</button><button data-v="choose">Choisir mon lot</button></div>
+    <div class="hint" id="pickHint"></div>
+    <div class="kgrid" id="kgrid"></div>
+  </div>
+
+  <div id="countBox">
+    <div class="label" id="countLabel">Nombre de questions</div>
+    <div class="seg" id="segCount"></div>
+  </div>
+
+
+  <div id="levelBox">
+    <div class="label">Niveau</div>
+    <div class="seg" id="segLevel">
+      <button data-v="auto">Auto</button><button data-v="facile">Facile</button><button data-v="difficile">Difficile</button>
+    </div>
+    <div class="hint" id="levelHint"></div>
+  </div>
+
+  <div class="grow" style="min-height:18px"></div>
+  <button class="btn btn-primary" id="startBtn">Commencer</button>
+  <button class="link" id="resetBtn">Remettre la progression à zéro</button>
+</section>
+
+<!-- ============ COURS (grammaire) ============ -->
+<section class="screen" id="lesson">
+  <div class="navbar">
+    <button class="back" id="lessonBack" aria-label="Retour">‹</button>
+    <h2 id="lessonTitle">Cours</h2>
+  </div>
+  <div class="lesson" id="lessonBody"></div>
+  <div class="grow" style="min-height:18px"></div>
+  <button class="btn btn-primary" id="lessonPractice">S'entraîner sur ce point</button>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="screen" id="quiz">
+  <div class="top">
+    <button class="close" id="quitBtn" aria-label="Quitter">✕</button>
+    <div class="progress"><i id="progBar"></i></div>
+    <div class="count" id="countTxt">1 / 10</div>
+  </div>
+  <div class="qbody">
+    <div class="stage" id="stage"></div>
+    <div class="answer" id="answer"></div>
+  </div>
+  <div class="feedback" id="feedback"></div>
+</section>
+
+<!-- ============ RÉSULTATS ============ -->
+<section class="screen" id="results">
+  <div class="score">
+    <div class="big" id="scoreBig">0<small> / 10</small></div>
+    <p id="scoreMsg"></p>
+  </div>
+  <div class="label" id="missedLabel">À revoir</div>
+  <div class="missed" id="missed"></div>
+  <div class="grow" style="min-height:18px"></div>
+  <button class="btn btn-primary" id="retryMissedBtn">Revoir mes erreurs</button>
+  <button class="btn btn-ghost" id="againBtn">Nouvelle série</button>
+  <button class="btn btn-ghost" id="homeBtn">Accueil</button>
+</section>
+
+<svg id="measure" width="0" height="0" style="position:absolute;visibility:hidden" viewBox="0 0 109 109"></svg>
+
+<script>
+"use strict";
+/* =====================================================================
+   DONNÉES
+   ===================================================================== */
+/* kanji | sens | lecture principale | catégorie */
+const DATA_SRC=`一|un|いち|num
+二|deux|に|num
+三|trois|さん|num
+四|quatre|よん|num
+五|cinq|ご|num
+六|six|ろく|num
+七|sept|なな|num
+八|huit|はち|num
+九|neuf|きゅう|num
+十|dix|じゅう|num
+百|cent|ひゃく|num
+千|mille|せん|num
+万|dix mille|まん|num
+円|yen, cercle|えん|num
+日|jour, soleil|にち|temps
+月|lune, mois|つき|temps
+火|feu|ひ|nat
+水|eau|みず|nat
+木|arbre|き|nat
+金|or, argent|かね|nat
+土|terre, sol|つち|nat
+曜|jour de la semaine|よう|temps
+年|année|ねん|temps
+時|heure, moment|じ|temps
+分|minute|ふん|temps
+半|moitié|はん|temps
+午|midi|ご|temps
+前|avant, devant|まえ|dir
+後|après, derrière|あと|dir
+今|maintenant|いま|temps
+毎|chaque|まい|temps
+週|semaine|しゅう|temps
+間|intervalle, entre|あいだ|temps
+上|haut, dessus|うえ|dir
+下|bas, dessous|した|dir
+左|gauche|ひだり|dir
+右|droite|みぎ|dir
+中|milieu, dedans|なか|dir
+外|dehors|そと|dir
+東|est|ひがし|dir
+西|ouest|にし|dir
+南|sud|みなみ|dir
+北|nord|きた|dir
+山|montagne|やま|nat
+川|rivière|かわ|nat
+天|cieux, paradis|てん|nat
+気|esprit, énergie|き|divers
+雨|pluie|あめ|nat
+花|fleur|はな|nat
+空|ciel, vide|そら|nat
+魚|poisson|さかな|food
+肉|viande|にく|food
+卵|œuf|たまご|food
+人|personne|ひと|pers
+男|homme|おとこ|pers
+女|femme|おんな|pers
+子|enfant|こ|pers
+父|père|ちち|pers
+母|mère|はは|pers
+友|ami|とも|pers
+名|nom|な|divers
+学|étude, apprendre|がく|lieu
+校|école|こう|lieu
+先|précédent, avant|さき|divers
+生|vie, naître|せい|divers
+何|quoi|なに|divers
+行|aller|い(く)|verbe
+来|venir|く(る)|verbe
+出|sortir|で(る)|verbe
+入|entrer|はい(る)|verbe
+見|voir, regarder|み(る)|verbe
+聞|entendre, écouter|き(く)|verbe
+読|lire|よ(む)|verbe
+書|écrire|か(く)|verbe
+話|parler|はな(す)|verbe
+言|dire|い(う)|verbe
+食|manger|た(べる)|verbe
+飲|boire|の(む)|verbe
+買|acheter|か(う)|verbe
+休|se reposer|やす(む)|verbe
+立|se lever, debout|た(つ)|verbe
+会|rencontrer|あ(う)|verbe
+電|électricité|でん|lieu
+車|voiture|くるま|lieu
+道|chemin, route|みち|lieu
+店|magasin|みせ|lieu
+駅|gare|えき|lieu
+社|société, entreprise|しゃ|lieu
+大|grand|おお(きい)|adj
+小|petit|ちい(さい)|adj
+高|haut, cher|たか(い)|adj
+安|bon marché|やす(い)|adj
+長|long|なが(い)|adj
+新|nouveau|あたら(しい)|adj
+古|vieux, ancien|ふる(い)|adj
+白|blanc|しろ|adj
+多|nombreux|おお(い)|adj
+少|peu|すく(ない)|adj
+本|livre, origine|ほん|divers
+語|langue, mot|ご|divers
+国|pays|くに|lieu
+口|bouche|くち|corps
+目|œil|め|corps
+耳|oreille|みみ|corps
+手|main|て|corps
+足|pied, jambe|あし|corps`;
+
+/* on'yomi (katakana) : kun'yomi (hiragana) */
+const READ_SRC=`一:イチ,イツ:ひと(つ)|二:ニ:ふた(つ)|三:サン:みっ(つ)|四:シ:よん,よ(つ)|五:ゴ:いつ(つ)|六:ロク:むっ(つ)|七:シチ:なな(つ)|八:ハチ:やっ(つ)|九:キュウ,ク:ここの(つ)|十:ジュウ:とお|百:ヒャク:|千:セン:ち|万:マン,バン:|円:エン:まる(い)|日:ニチ,ジツ:ひ,か|月:ゲツ,ガツ:つき|火:カ:ひ|水:スイ:みず|木:モク,ボク:き|金:キン,コン:かね|土:ド,ト:つち|曜:ヨウ:|年:ネン:とし|時:ジ:とき|分:ブン,フン:わ(かる)|半:ハン:なか(ば)|午:ゴ:|前:ゼン:まえ|後:ゴ,コウ:あと,うし(ろ)|今:コン:いま|毎:マイ:|週:シュウ:|間:カン,ケン:あいだ,ま|魚:ギョ:さかな,うお|肉:ニク:|卵:ラン:たまご|社:シャ:やしろ|上:ジョウ:うえ,あ(がる)|下:カ,ゲ:した,さ(がる)|左:サ:ひだり|右:ウ,ユウ:みぎ|中:チュウ:なか|外:ガイ:そと|東:トウ:ひがし|西:セイ,サイ:にし|南:ナン:みなみ|北:ホク:きた|山:サン:やま|川:セン:かわ|天:テン:あめ|気:キ:|雨:ウ:あめ|花:カ:はな|空:クウ:そら|人:ジン,ニン:ひと|男:ダン:おとこ|女:ジョ:おんな|子:シ:こ|父:フ:ちち|母:ボ:はは|友:ユウ:とも|名:メイ:な|学:ガク:まな(ぶ)|校:コウ:|先:セン:さき|生:セイ:い(きる),う(まれる)|何:カ:なに,なん|行:コウ:い(く),おこな(う)|来:ライ:く(る)|出:シュツ:で(る),だ(す)|入:ニュウ:はい(る),い(れる)|見:ケン:み(る)|聞:ブン:き(く)|読:ドク:よ(む)|書:ショ:か(く)|話:ワ:はな(す),はなし|言:ゲン:い(う)|食:ショク:た(べる)|飲:イン:の(む)|買:バイ:か(う)|休:キュウ:やす(む)|立:リツ:た(つ)|会:カイ:あ(う)|電:デン:|車:シャ:くるま|道:ドウ:みち|店:テン:みせ|駅:エキ:|大:ダイ,タイ:おお(きい)|小:ショウ:ちい(さい),こ|高:コウ:たか(い)|安:アン:やす(い)|長:チョウ:なが(い)|新:シン:あたら(しい)|古:コ:ふる(い)|白:ハク:しろ|多:タ:おお(い)|少:ショウ:すく(ない),すこ(し)|本:ホン:もと|語:ゴ:かた(る)|国:コク:くに|口:コウ:くち|目:モク:め|耳:ジ:みみ|手:シュ:て|足:ソク:あし,た(りる)`;
+
+/* Mot en contexte (niveau difficile de Lecture) : kanji | phrase avec {mot souligné} | lecture(s) acceptée(s) | traduction */
+const CTX_SRC=`一|りんごを {一つ} ください。|ひとつ|Une pomme, s'il vous plaît.
+二|{二月} は さむいです。|にがつ|Il fait froid en février.
+三|たまごを {三つ} かいました。|みっつ|J'ai acheté trois œufs.
+四|{四月} に がっこうが はじまります。|しがつ|L'école commence en avril.
+五|{五日} に あいましょう。|いつか|Voyons-nous le 5.
+六|まいあさ {六時} に おきます。|ろくじ|Je me lève à 6 h tous les matins.
+七|おとうとは {七つ} です。|ななつ|Mon petit frère a sept ans.
+八|これは {八百} えんです。|はっぴゃく|Ça coûte 800 yens.
+九|よる {九時} に ねます。|くじ|Je me couche à 21 h.
+十|{十日} は やすみです。|とおか|Le 10, c'est un jour de congé.
+百|この ほんは {百} えんです。|ひゃく|Ce livre coûte 100 yens.
+千|{三千} えん はらいました。|さんぜん|J'ai payé 3 000 yens.
+万|さいふに {一万} えん あります。|いちまん|J'ai 10 000 yens dans mon portefeuille.
+円|この ペンは ひゃく{円} です。|えん|Ce stylo coûte 100 yens.
+日|{日本} に すんで います。|にほん,にっぽん|J'habite au Japon.
+月|こんやは {月} が きれいです。|つき|Ce soir, la lune est belle.
+火|{火} を つけて ください。|ひ|Allumez le feu, s'il vous plaît.
+水|つめたい {水} を のみます。|みず|Je bois de l'eau fraîche.
+木|{木} の したで やすみます。|き|Je me repose sous l'arbre.
+金|{お金} が ありません。|おかね|Je n'ai pas d'argent.
+土|{土よう日} に テニスを します。|どようび|Je joue au tennis le samedi.
+曜|きょうは なん{曜日} ですか。|ようび|Quel jour sommes-nous aujourd'hui ?
+年|{来年} にほんへ いきます。|らいねん|J'irai au Japon l'année prochaine.
+時|いま なん{時} ですか。|じ|Quelle heure est-il ?
+分|{十分} まって ください。|じゅっぷん,じっぷん|Attendez dix minutes, s'il vous plaît.
+半|三時{半} に あいましょう。|はん|Retrouvons-nous à 3 h et demie.
+午|{午後} に べんきょうします。|ごご|J'étudie l'après-midi.
+前|えきの {前} で まって います。|まえ|J'attends devant la gare.
+後|ごはんの {後} で さんぽします。|あと|Je me promène après le repas.
+今|{今} なにを して いますか。|いま|Qu'est-ce que tu fais maintenant ?
+毎|{毎日} にほんごを べんきょうします。|まいにち|J'étudie le japonais tous les jours.
+週|{来週} しけんが あります。|らいしゅう|J'ai un examen la semaine prochaine.
+間|まいにち いち{時間} べんきょうします。|じかん|J'étudie une heure par jour.
+魚|わたしは {魚} が すきです。|さかな|J'aime le poisson.
+肉|ばんごはんに {肉} を たべました。|にく|J'ai mangé de la viande au dîner.
+卵|あさ {卵} を ふたつ たべます。|たまご|Le matin, je mange deux œufs.
+社|ちちは {会社} へ いきました。|かいしゃ|Mon père est parti au bureau.
+上|つくえの {上} に ほんが あります。|うえ|Il y a un livre sur le bureau.
+下|いすの {下} に ねこが います。|した|Il y a un chat sous la chaise.
+左|つぎの かどを {左} に まがって ください。|ひだり|Tournez à gauche au prochain coin de rue.
+右|ぎんこうは {右} に あります。|みぎ|La banque est à droite.
+中|かばんの {中} に なにが ありますか。|なか|Qu'y a-t-il dans le sac ?
+外|{外} は さむいです。|そと|Il fait froid dehors.
+東|あした {東京} へ いきます。|とうきょう|Demain, je vais à Tokyo.
+西|{西} の ほうへ あるきました。|にし|J'ai marché vers l'ouest.
+南|{南} の くにへ いきたいです。|みなみ|Je veux aller dans un pays du Sud.
+北|{北} の ほうは さむいです。|きた|Il fait froid dans le Nord.
+山|なつに {山} に のぼりました。|やま|Cet été, j'ai fait l'ascension d'une montagne.
+川|{川} で およぎました。|かわ|J'ai nagé dans la rivière.
+天|あしたの {天気} は どうですか。|てんき|Quel temps fera-t-il demain ?
+気|おかあさんは {元気} ですか。|げんき|Votre mère va bien ?
+雨|{雨} が ふって います。|あめ|Il pleut.
+花|きれいな {花} ですね。|はな|Quelle jolie fleur !
+空|きょうは {空} が あおいです。|そら|Aujourd'hui, le ciel est bleu.
+人|あの {人} は だれですか。|ひと|Qui est cette personne ?
+男|こうえんで {男の子} が あそんで います。|おとこのこ|Un petit garçon joue au parc.
+女|{女の人} が きました。|おんなのひと|Une femme est venue.
+子|{子ども} が ふたり います。|こども|J'ai deux enfants.
+父|{父} は かいしゃいんです。|ちち|Mon père est employé de bureau.
+母|{母} は りょうりが じょうずです。|はは|Ma mère cuisine bien.
+友|{友だち} と あそびました。|ともだち|J'ai joué avec des amis.
+名|ここに {名前} を かいて ください。|なまえ|Écrivez votre nom ici, s'il vous plaît.
+学|あには {大学} で べんきょうして います。|だいがく|Mon grand frère étudie à l'université.
+校|あるいて {学校} へ いきます。|がっこう|Je vais à l'école à pied.
+先|{先生}、 しつもんが あります。|せんせい|Professeur, j'ai une question.
+生|わたしは {学生} です。|がくせい|Je suis étudiant.
+何|あさごはんに {何} を たべましたか。|なに|Qu'as-tu mangé au petit-déjeuner ?
+行|あした こうえんへ {行きます}。|いきます|Demain, je vais au parc.
+来|ともだちが うちへ {来ました}。|きました|Un ami est venu chez moi.
+出|はちじに うちを {出ます}。|でます|Je quitte la maison à 8 h.
+入|まいばん おふろに {入ります}。|はいります|Je prends un bain tous les soirs.
+見|よる テレビを {見ます}。|みます|Le soir, je regarde la télé.
+聞|へやで おんがくを {聞きます}。|ききます|J'écoute de la musique dans ma chambre.
+読|あさ しんぶんを {読みます}。|よみます|Le matin, je lis le journal.
+書|ははに てがみを {書きます}。|かきます|J'écris une lettre à ma mère.
+話|でんわで ともだちと {話します}。|はなします|Je parle avec un ami au téléphone.
+言|もう いちど {言って} ください。|いって|Répétez, s'il vous plaît.
+食|あさ パンを {食べます}。|たべます|Le matin, je mange du pain.
+飲|まいあさ コーヒーを {飲みます}。|のみます|Je bois du café tous les matins.
+買|デパートで くつを {買いました}。|かいました|J'ai acheté des chaussures au grand magasin.
+休|きょうは がっこうを {休みます}。|やすみます|Aujourd'hui, je ne vais pas à l'école.
+立|みなさん、 {立って} ください。|たって|Levez-vous, tout le monde.
+会|えきで ともだちに {会います}。|あいます|Je retrouve un ami à la gare.
+電|{電車} で かいしゃへ いきます。|でんしゃ|Je vais au travail en train.
+車|あたらしい {車} を かいました。|くるま|J'ai acheté une nouvelle voiture.
+道|この {道} を まっすぐ いって ください。|みち|Allez tout droit dans cette rue.
+店|この {店} は やすいです。|みせ|Ce magasin n'est pas cher.
+駅|すみません、 {駅} は どこですか。|えき|Excusez-moi, où est la gare ?
+大|{大きい} いえですね。|おおきい|Quelle grande maison !
+小|{小さい} ねこが います。|ちいさい|Il y a un petit chat.
+高|この とけいは {高い} です。|たかい|Cette montre est chère.
+安|この シャツは {安い} です。|やすい|Cette chemise n'est pas chère.
+長|いもうとは かみが {長い} です。|ながい|Ma petite sœur a les cheveux longs.
+新|{新しい} くつを かいました。|あたらしい|J'ai acheté de nouvelles chaussures.
+古|この いえは {古い} です。|ふるい|Cette maison est vieille.
+白|{白い} ねこが すきです。|しろい|J'aime les chats blancs.
+多|この まちは ひとが {多い} です。|おおい|Il y a beaucoup de monde dans cette ville.
+少|おかねが {少し} あります。|すこし|J'ai un peu d'argent.
+本|としょかんで {本} を かりました。|ほん|J'ai emprunté un livre à la bibliothèque.
+語|{日本語} を べんきょうして います。|にほんご|J'étudie le japonais.
+国|どこの {国} から きましたか。|くに|De quel pays venez-vous ?
+口|{口} を あけて ください。|くち|Ouvrez la bouche, s'il vous plaît.
+目|うさぎの {目} は あかいです。|め|Les yeux du lapin sont rouges.
+耳|ねこの {耳} は ちいさいです。|みみ|Les oreilles du chat sont petites.
+手|ごはんの まえに {手} を あらいます。|て|Je me lave les mains avant le repas.
+足|きょうは {足} が いたいです。|あし|Aujourd'hui, j'ai mal au pied.`;
+
+const KANJI_DATA=DATA_SRC.trim().split("\n").map(l=>{const [k,m,r,c]=l.split("|");return {k,m,r,c,t:"kanji"}});
+/* Kana : 46 de base + 25 avec ゛ ゜, rangés par ligne du tableau (5 par ligne) */
+const KROWS=[["a","あいうえお","a i u e o"],["k","かきくけこ","ka ki ku ke ko"],["s","さしすせそ","sa shi su se so"],["t","たちつてと","ta chi tsu te to"],
+ ["n","なにぬねの","na ni nu ne no"],["h","はひふへほ","ha hi fu he ho"],["m","まみむめも","ma mi mu me mo"],["r","らりるれろ","ra ri ru re ro"],
+ ["y","やゆよわを","ya yu yo wa wo"],["g","がぎぐげご","ga gi gu ge go"],["z","ざじずぜぞ","za ji zu ze zo"],["d","だぢづでど","da ji zu de do"],
+ ["b","ばびぶべぼ","ba bi bu be bo"],["p","ぱぴぷぺぽ","pa pi pu pe po"],["nn","ん","n"],
+ /* yōon : kana + petit ゃ ゅ ょ */
+ ["ky","きゃ きゅ きょ","kya kyu kyo"],["sh","しゃ しゅ しょ","sha shu sho"],["ch","ちゃ ちゅ ちょ","cha chu cho"],["ny","にゃ にゅ にょ","nya nyu nyo"],
+ ["hy","ひゃ ひゅ ひょ","hya hyu hyo"],["my","みゃ みゅ みょ","mya myu myo"],["ry","りゃ りゅ りょ","rya ryu ryo"],["gy","ぎゃ ぎゅ ぎょ","gya gyu gyo"],
+ ["j","じゃ じゅ じょ","ja ju jo"],["by","びゃ びゅ びょ","bya byu byo"],["py","ぴゃ ぴゅ ぴょ","pya pyu pyo"]];
+/* Lectures identiques : on précise de quel kana il s'agit → ぢ = « ji (di) », づ = « zu (du) » */
+const KNOTE={"ぢ":"di","づ":"du"};
+const toKata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
+const HIRA_DATA=KROWS.flatMap(([c,ks,rs])=>{const r=rs.split(" "),kk=ks.includes(" ")?ks.split(" "):[...ks];
+  return kk.map((k,i)=>{const note=KNOTE[k]||"";return {k,m:note?`${r[i]} (${note})`:r[i],r:r[i],note,c,t:"hira",alt:toKata(k)}})});
+const KATA_DATA=HIRA_DATA.map(d=>({k:toKata(d.k),m:d.m,r:d.r,note:d.note,c:d.c,t:"kata",alt:d.k}));
+/* Hardcore : hiragana et katakana mélangés */
+const MIX_DATA=[];HIRA_DATA.forEach((d,i)=>{MIX_DATA.push(d,KATA_DATA[i])});
+/* Grammaire : thème | phrase avec （　） | bonne réponse | 3 pièges | traduction | explication */
+const GRAM_SRC=`p1|わたし（　）がくせいです。|は|を,に,で|Je suis étudiant.|は marque le thème de la phrase : « moi, je suis étudiant ». を marque l'objet d'un verbe, impossible ici.
+p1|まいあさ コーヒー（　）のみます。|を|に,で,へ|Je bois du café tous les matins.|を marque l'objet de l'action : ce que l'on boit, mange, lit…
+p1|あそこに ねこ（　）います。|が|を,で,へ|Il y a un chat là-bas.|Avec います / あります, ce qui existe est marqué par が.
+p1|わたしは いぬ（　）すきです。|が|を,で,へ|J'aime les chiens.|すき (aimer) prend が pour la chose aimée, pas を. Même chose avec きらい, じょうず, わかります.
+p1|だれ（　）きましたか。|が|は,を,で|Qui est venu ?|Un mot interrogatif sujet (だれ, なに, どれ) prend toujours が, jamais は.
+p1|にほんご（　）べんきょうします。|を|に,が,へ|J'étudie le japonais.|Ce que l'on étudie est l'objet du verbe : を.
+p1|あには せ（　）たかいです。|が|を,に,で|Mon grand frère est grand.|Structure A は B が + adjectif : « quant à A, son B est… » (ici : sa taille est haute).
+p2|まいにち ７じ（　）おきます。|に|で,を,が|Je me lève à 7 h tous les jours.|に indique un moment précis : une heure, un jour, un mois.
+p2|としょかん（　）ほんを よみます。|で|に,を,が|Je lis des livres à la bibliothèque.|で indique le lieu où se passe une action. に indique plutôt où l'on est ou où l'on va.
+p2|あした きょうと（　）いきます。|へ|で,を,が|Demain, je vais à Kyoto.|へ (prononcé « e ») indique la direction. に serait aussi correct avec いきます.
+p2|つくえの うえ（　）ほんが あります。|に|で,を,へ|Il y a un livre sur le bureau.|Avec あります / います, le lieu où se trouve la chose prend に, pas で.
+p2|バス（　）がっこうへ いきます。|で|に,を,が|Je vais à l'école en bus.|で indique aussi le moyen : en bus, en japonais, avec des baguettes.
+p2|ともだち（　）てがみを かきます。|に|で,を,や|J'écris une lettre à un ami.|に indique la personne à qui l'on écrit, donne ou téléphone.
+p2|にほんご（　）はなして ください。|で|に,が,へ|Parlez en japonais, s'il vous plaît.|La langue utilisée est un moyen : で.
+p3|ともだち（　）えいがを みました。|と|を,に,で|J'ai vu un film avec un ami.|と après une personne = « avec ».
+p3|たなかさんは がくせいです。わたし（　）がくせいです。|も|を,に,で|M. Tanaka est étudiant. Moi aussi, je suis étudiant.|も = « aussi ». Il prend la place de は ou de が.
+p3|これは わたし（　）かばんです。|の|が,を,に|C'est mon sac.|の relie deux noms : « le sac de moi », donc « mon sac ».
+p3|つくえの うえに ほん（　）ペンが あります。|や|を,で,に|Sur le bureau, il y a des livres, des stylos, etc.|や énumère quelques exemples (« entre autres »). と donnerait la liste complète.
+p3|これは なんです（　）。|か|を,に,で|Qu'est-ce que c'est ?|か à la fin de la phrase la transforme en question.
+p3|にほん（　）くるまは たかいです。|の|を,に,が|Les voitures japonaises sont chères.|の relie deux noms : « les voitures du Japon ».
+p3|ひとりで いきますか、ともだち（　）いきますか。|と|を,の,や|Tu y vas seul ou avec un ami ?|と = « avec » quelqu'un, comme dans ともだちと いきます.
+p4|がっこうは ９じ（　）３じまでです。|から|まで,に,で|L'école, c'est de 9 h à 15 h.|から = « à partir de », まで = « jusqu'à ». On les utilise souvent ensemble.
+p4|うちから えき（　）あるきます。|まで|から,が,の|Je marche de chez moi jusqu'à la gare.|まで marque le point d'arrivée : « jusqu'à ».
+p4|でんしゃは バス（　）はやいです。|より|から,まで,で|Le train est plus rapide que le bus.|より = « que » dans une comparaison : A は B より + adjectif.
+p4|あたまが いたいです（　）、きょうは やすみます。|から|まで,より,を|J'ai mal à la tête, donc je me repose aujourd'hui.|から après une phrase = « parce que ». La cause vient avant から.
+p4|いぬと ねこと どちら（　）すきですか。|が|を,は,に|Tu préfères les chiens ou les chats ?|Dans « A と B と どちらが… », どちら est un mot interrogatif sujet : il prend が.
+p4|ねこ（　）いぬの ほうが すきです。|より|から,まで,で|Je préfère les chiens aux chats.|A より B の ほうが… = « B plutôt que A ».
+v|きのう えいがを（　）。|みました|みます,みません,みましょう|Hier, j'ai vu un film.|きのう (hier) demande le passé : -ます devient -ました.
+v|あした がっこうへ（　）。|いきます|いきました,いきませんでした,いって|Demain, je vais à l'école.|Le présent en -ます sert aussi pour le futur.
+v|きのうは なにも（　）。|たべませんでした|たべません,たべました,たべます|Hier, je n'ai rien mangé.|なにも + négation = « rien ». Avec きのう, il faut le passé négatif : -ませんでした.
+v|まいばん ９じに（　）。|ねます|ねました,ねませんでした,ねて|Je me couche à 21 h tous les soirs.|まいばん (chaque soir) = une habitude : présent en -ます.
+v|せんしゅう ともだちに（　）。|あいました|あいます,あいましょう,あって|J'ai vu un ami la semaine dernière.|せんしゅう (la semaine dernière) demande le passé : -ました.
+v|A：きのう テニスを しましたか。 B：いいえ、（　）。|しませんでした|しません,しました,します|Tu as joué au tennis hier ? — Non, je n'en ai pas fait.|La question est au passé, la réponse négative aussi : -ませんでした.
+a|この へやは（　）です。|ひろい|ひろいな,ひろく,ひろいで|Cette pièce est spacieuse.|Adjectif en い + です, tel quel, sans な.
+a|しずか（　）こうえんですね。|な|の,い,で|Quel parc calme !|Un adjectif en な garde な devant un nom : しずかな こうえん.
+a|きのうは さむ（　）です。|かった|い,くて,だった|Hier, il faisait froid.|Passé d'un adjectif en い : さむい → さむかった です.
+a|この ほんは あまり（　）。|おもしろくないです|おもしろいです,おもしろかったです,おもしろいでした|Ce livre n'est pas très intéressant.|あまり + négation = « pas très ». Négatif d'un adjectif en い : い → くない です.
+a|この まちは（　）です。|にぎやか|にぎやかな,にぎやかい,にぎやかの|Cette ville est animée.|Un adjectif en な perd な devant です : にぎやか です.
+a|たなかさんは（　）ひとです。|きれいな|きれい,きれいい,きれいの|Mme Tanaka est une belle personne.|きれい finit par い, mais c'est un adjectif en な : きれいな ひと.
+a|この りんごは やすくて（　）です。|おいしい|おいしいな,おいしく,おいしくて|Ces pommes sont bon marché et bonnes.|〜くて relie deux adjectifs en い : やすい → やすくて おいしい.
+te|ここに なまえを（　）ください。|かいて|かきて,かく,かいた|Écrivez votre nom ici, s'il vous plaît.|〜て ください = demande polie. かく → かいて.
+te|いま あめが（　）います。|ふって|ふりて,ふる,ふった|Il pleut en ce moment.|〜て います = action en cours. ふる → ふって.
+te|すみません、ちょっと（　）ください。|まって|まちて,まつ,まった|Excusez-moi, attendez un peu, s'il vous plaît.|まつ → まって (les verbes en つ, る, う font って).
+te|あさ ごはんを（　）、がっこうへ いきます。|たべて|たべます,たべる,たべた|Le matin, je mange puis je vais à l'école.|La forme en -て relie des actions dans l'ordre : « je mange, puis je vais… ».
+te|ここで たばこを すわ（　）ください。|ないで|て,ない,ます|Ne fumez pas ici, s'il vous plaît.|〜ないで ください = « ne … pas, s'il vous plaît ».
+te|しゃしんを（　）も いいですか。|とって|とりて,とる,とった|Je peux prendre une photo ?|〜ても いいですか = demander la permission. とる → とって.
+te|わたしは とうきょうに（　）います。|すんで|すみて,すむ,すんだ|J'habite à Tokyo.|すんで います = habiter (un état qui dure). すむ → すんで.
+w|なつやすみに にほんへ（　）です。|いきたい|いきましょう,いきませんか,いって|Je veux aller au Japon pendant les vacances d'été.|〜たい です = vouloir faire quelque chose.
+w|A：いっしょに ひるごはんを たべ（　）。 B：ええ、たべましょう。|ませんか|ました,ません,たくない|On déjeune ensemble ? — Oui, mangeons ensemble.|〜ませんか = invitation polie (« et si on… ? »).
+w|つかれましたね。すこし（　）。|やすみましょう|やすみません,やすみたくない,やすみませんでした|On est fatigués, hein. Reposons-nous un peu.|〜ましょう = proposer de faire quelque chose ensemble : « faisons… ».
+w|なにが（　）ですか。|のみたい|のみましょう,のみませんか,のんで|Qu'est-ce que tu veux boire ?|〜たい です = vouloir. Ici : « qu'est-ce que tu veux boire ? ».
+w|わたしは みず（　）のみたいです。|が|で,に,へ|Je veux boire de l'eau.|Avec 〜たい, l'objet peut prendre が (を est aussi possible).
+w|えきまで いっしょに（　）。|いきましょう|いくましょう,いきたいでした,いきますでした|Allons ensemble jusqu'à la gare.|-ましょう se forme sur le radical en -ます : いきます → いきましょう.
+e|こうえんに こどもが（　）。|います|あります,です,でした|Il y a des enfants au parc.|います pour les êtres vivants (personnes, animaux).
+e|つくえの うえに ほんが（　）。|あります|います,です,でした|Il y a un livre sur le bureau.|あります pour les choses et les plantes.
+e|にわに いぬが（　）。|います|あります,です,します|Il y a un chien dans le jardin.|Un chien est vivant : います.
+e|きょうは じかんが（　）。|ありません|いません,ではありません,ないでした|Je n'ai pas le temps aujourd'hui.|Négation de あります : ありません. Le temps est une chose : pas いません.
+e|きょうしつに だれ（　）いません。|も|が,を,は|Il n'y a personne dans la salle.|だれも + négation = « personne ». なにも = « rien ».
+e|れいぞうこに なに（　）ありますか。|が|も,を,は|Qu'y a-t-il dans le frigo ?|Question sur ce qui existe : なにが ありますか. なにも ne s'emploie qu'avec une négation.
+d|（　）ほんは だれのですか。|この|これ,ここ,こう|À qui est ce livre ?|この + nom (この ほん). これ s'emploie seul : これは…
+d|すみません、トイレは（　）ですか。|どこ|どれ,どの,だれ|Excusez-moi, où sont les toilettes ?|どこ = où. どれ = lequel, だれ = qui.
+d|A：これは あなたの かさですか。 B：はい、（　）は わたしの かさです。|それ|どれ,あの,そこ|C'est ton parapluie ? — Oui, c'est mon parapluie.|Le parapluie est près de A, donc B dit それ (près de l'interlocuteur).
+d|あの ひとは（　）ですか。|だれ|なに,どれ,どの|Qui est cette personne-là ?|だれ = qui (pour une personne). なに = quoi.
+d|（　）ペンを かいますか。|どの|どれ,どこ,だれ|Quel stylo achètes-tu ?|どの + nom (どの ペン). どれ s'emploie seul : どれを かいますか.
+d|えきは（　）に ありますか。|どこ|どれ,どの,なに|Où est la gare ?|どこに ありますか = où se trouve… ?`;
+const GRAM_THEMES={p1:"Particules は・が・を",p2:"Particules に・で・へ",p3:"Particules と・も・の・や・か",p4:"Particules から・まで・より",v:"Verbes en -ます (passé, négatif)",a:"Adjectifs en い et な",te:"Forme en -て (〜てください…)",w:"Envie et invitation (〜たい, 〜ましょう)",e:"Il y a : あります・います",d:"Démonstratifs (これ, この, どこ…)"};
+const GRAM_DATA=GRAM_SRC.split("\n").map((l,i)=>{const [c,q,a,ds,fr,ex]=l.split("|");return {k:"g"+(i+1),t:"gram",c,q,a,ds:ds.split(","),fr,ex,m:q.replace("（　）",a),r:a}});
+const GRAM_KEYS=Object.keys(GRAM_THEMES);
+/* Ligne supplémentaire en fin de grille (nourriture) */
+const PROF_LOT=["肉","魚","卵","食","飲","水"];
+const EXTRA_ROWS={kanji:[{label:"",ks:PROF_LOT}]};
+const extraRows=()=>EXTRA_ROWS[MOD]||[];
+let DATA=KANJI_DATA;
+const isKanaIt=it=>it.t==="hira"||it.t==="kata";
+const BYK={}; [...KANJI_DATA,...HIRA_DATA,...KATA_DATA].forEach(d=>BYK[d.k]=d);
+const READ={};
+READ_SRC.split("|").forEach(e=>{const [k,on,kun]=e.split(":");READ[k]={on:on?on.split(","):[],kun:kun?kun.split(","):[]}});
+const CTX={};
+CTX_SRC.trim().split("\n").forEach(l=>{const [k,s,r,fr]=l.split("|");CTX[k]={s,ans:r.split(","),fr}});
+
+/* =====================================================================
+   KANA / ROMAJI
+   ===================================================================== */
+const R2K={a:"あ",i:"い",u:"う",e:"え",o:"お",ya:"や",yu:"ゆ",yo:"よ",wa:"わ",wo:"を",
+  shi:"し",chi:"ち",tsu:"つ",fu:"ふ",ji:"じ",she:"しぇ",che:"ちぇ",je:"じぇ"};
+{const rows={k:"かきくけこ",g:"がぎぐげご",s:"さしすせそ",z:"ざじずぜぞ",t:"たちつてと",d:"だぢづでど",n:"なにぬねの",
+  h:"はひふへほ",b:"ばびぶべぼ",p:"ぱぴぷぺぽ",m:"まみむめも",r:"らりるれろ"};
+ for(const c in rows)"aiueo".split("").forEach((v,i)=>R2K[c+v]=rows[c][i]);
+ const yo={ky:"き",gy:"ぎ",sy:"し",sh:"し",zy:"じ",j:"じ",jy:"じ",ty:"ち",cy:"ち",ch:"ち",dy:"ぢ",ny:"に",hy:"ひ",by:"び",py:"ぴ",my:"み",ry:"り"};
+ const sm={a:"ゃ",u:"ゅ",o:"ょ"};
+ for(const p in yo)for(const v in sm)R2K[p+v]=yo[p]+sm[v];}
+const VOW="aiueo";
+function toKana(src,final){
+  const s=src.toLowerCase().normalize("NFC")
+    .replace(/[āâ]/g,"aa").replace(/[īî]/g,"ii").replace(/[ūû]/g,"uu").replace(/[ēê]/g,"ee").replace(/[ōô]/g,"ou");
+  let out="",i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/[぀-ヿ]/.test(c)){out+=c;i++;continue}
+    if(c===" "||c==="'"||c==="’"){i++;continue}
+    if(c==="-"){out+="ー";i++;continue}
+    if(c==="n"){
+      const n1=s[i+1];
+      if(n1==="'"||n1==="’"){out+="ん";i+=2;continue}
+      if(n1==="n"){out+="ん";i+=(VOW.includes(s[i+2]||"")||s[i+2]==="y")?1:2;continue}
+      if(n1===undefined){out+=final?"ん":"n";i++;continue}
+      if(!VOW.includes(n1)&&n1!=="y"){out+="ん";i++;continue}
+    }
+    if(/[bcdfghjkmpqrstvwxyz]/.test(c)&&s[i+1]===c){out+="っ";i++;continue}
+    if(c==="t"&&s[i+1]==="c"&&s[i+2]==="h"){out+="っ";i++;continue}
+    let hit=false;
+    for(const L of [3,2,1]){const p=s.substr(i,L);if(R2K[p]){out+=R2K[p];i+=L;hit=true;break}}
+    if(!hit){out+=c;i++}
+  }
+  return out;
+}
+const kata2hira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const ROM={};
+for(const k in R2K){const v=R2K[k]; if(!(v in ROM)||k.length<ROM[v].length||(k==="shi"||k==="chi"||k==="tsu"||k==="fu"||k==="ji"||k.startsWith("sh")||k.startsWith("ch")||k[0]==="j")) ROM[v]=k}
+Object.assign(ROM,{"し":"shi","ち":"chi","つ":"tsu","ふ":"fu","じ":"ji","ぢ":"ji","づ":"zu","を":"o","ん":"n","じゃ":"ja","じゅ":"ju","じょ":"jo","しゃ":"sha","しゅ":"shu","しょ":"sho","ちゃ":"cha","ちゅ":"chu","ちょ":"cho"});
+function romaji(str){
+  const s=kata2hira(str);let out="",dbl=false;
+  for(let i=0;i<s.length;i++){
+    const c=s[i];
+    if(c==="っ"){dbl=true;continue}
+    let r=null;
+    if("ゃゅょ".includes(s[i+1]||"")&&ROM[c+s[i+1]]){r=ROM[c+s[i+1]];i++}
+    else r=ROM[c];
+    if(r==null){out+=c;continue}
+    if(dbl){out+=(r.startsWith("ch")?"t":r[0]);dbl=false}
+    out+=r;
+  }
+  return out;
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* =====================================================================
+   PROGRESSION (sur l'appareil)
+   ===================================================================== */
+const KEY="renshuu:n5:kanji:v1",KEY_KANA="renshuu:n5:kana:v1";
+const PREF="renshuu:prefs:v1",PREF_KANA="renshuu:prefs:kana:v1";
+const STORES={kanji:{sens:{},lecture:{},dessin:{}},hira:{lecture:{},dessin:{}},kata:{lecture:{},dessin:{}},mix:{lecture:{},dessin:{}},gram:{gram:{}}};
+const KEY_GRAM="renshuu:n5:gram:v1",PREF_GRAM="renshuu:prefs:gram:v1";
+try{const s=JSON.parse(localStorage.getItem(KEY_GRAM)||"null");if(s&&s.gram)STORES.gram=s;}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.sens&&s.lecture&&s.dessin)STORES.kanji=s;}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY_KANA)||"null");if(s)for(const m of ["hira","kata","mix"])if(s[m]&&s[m].lecture&&s[m].dessin)STORES[m]=s[m];}catch(e){}
+const PDEF={kbd:"app",pick:"auto",pickRows:null,ex:"sens",mode:"learn",count:10,lot:10,level:"auto"};
+const PREFS={gram:{...PDEF,ex:"gram",lot:10},kanji:{...PDEF},hira:{...PDEF,ex:"lecture"},kata:{...PDEF,ex:"lecture"},mix:{...PDEF,ex:"lecture",mode:"serie",count:25}};
+try{Object.assign(PREFS.kanji,JSON.parse(localStorage.getItem(PREF)||"{}"))}catch(e){}
+try{Object.assign(PREFS.gram,JSON.parse(localStorage.getItem(PREF_GRAM)||"{}"))}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(PREF_KANA)||"{}");for(const m of ["hira","kata","mix"])if(s[m])Object.assign(PREFS[m],s[m]);}catch(e){}
+const MODS={
+  kanji:{data:KANJI_DATA,name:"Kanji N5",unit:"kanji",exs:["sens","lecture","dessin"]},
+  hira:{data:HIRA_DATA,name:"Hiragana",unit:"kana",exs:["lecture","dessin"]},
+  kata:{data:KATA_DATA,name:"Katakana",unit:"kana",exs:["lecture","dessin"]},
+  mix:{data:MIX_DATA,name:"Hardcore 🔥",unit:"kana",exs:["lecture","dessin"]},
+  gram:{data:GRAM_DATA,name:"Grammaire",unit:"questions",exs:["gram"]}};
+const KANA_MODS=["hira","kata","mix"];
+let kanaLast="hira";try{const v=localStorage.getItem("renshuu:kanaScript");if(KANA_MODS.includes(v))kanaLast=v}catch(e){}
+let MOD="kanji",store,prefs,ALL,NROWS,SIZES;
+function dataFor(ex,m=MOD){return MODS[m].data}
+let ROWKEYS=null; // lignes de la grille « Choisir mon lot » : par thème (grammaire) ou par ligne du tableau (kana)
+function setModule(m){
+  MOD=m;store=STORES[m];prefs=PREFS[m];
+  if(!MODS[m].exs.includes(prefs.ex))prefs.ex=MODS[m].exs[0];
+  DATA=dataFor(prefs.ex,m);ALL=DATA.length;
+  ROWKEYS=m==="gram"?GRAM_KEYS:KANA_MODS.includes(m)?[...new Set(DATA.map(d=>d.c))]:null;
+  NROWS=ROWKEYS?ROWKEYS.length:Math.ceil(ALL/5);
+  SIZES={serie:[10,25,50,ALL],learn:[5,10,20,ALL]};
+  if(prefs.count>ALL||prefs.count>=100)prefs.count=ALL;if(prefs.lot>ALL||prefs.lot>=100)prefs.lot=ALL;
+}
+setModule("kanji");
+const save=()=>{try{localStorage.setItem(KEY_GRAM,JSON.stringify(STORES.gram));localStorage.setItem(KEY,JSON.stringify(STORES.kanji));localStorage.setItem(KEY_KANA,JSON.stringify({hira:STORES.hira,kata:STORES.kata,mix:STORES.mix}))}catch(e){}};
+const savePrefs=()=>{try{localStorage.setItem(PREF_GRAM,JSON.stringify(PREFS.gram));localStorage.setItem(PREF,JSON.stringify(PREFS.kanji));localStorage.setItem(PREF_KANA,JSON.stringify({hira:PREFS.hira,kata:PREFS.kata,mix:PREFS.mix}))}catch(e){}};
+const UNLOCK=3;                              // bonnes réponses d'affilée pour passer en difficile
+const TARGET={sens:3,lecture:6,dessin:6,gram:3};    // seuil "maîtrisé"
+const streakOf=(ex,k)=>(store[ex]||{})[k]||0;
+const masteredCount=ex=>dataFor(ex).filter(d=>streakOf(ex,d.k)>=TARGET[ex]).length;
+
+/* =====================================================================
+   NAVIGATION
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id));window.scrollTo(0,0)}
+
+/* ---------- Navigation : boutons de l'appli + bouton retour du téléphone ---------- */
+const SCREENS=["home","setup","about","quiz","results","lesson"];
+const PARENT={setup:"home",about:"home",quiz:"setup",results:"setup",lesson:"setup"};
+let navStack=[],shown=null;
+const hashName=()=>{const n=location.hash.slice(1);return SCREENS.includes(n)?n:"home"};
+function leaveSession(){if(S){clearTimeout(S.timer);S.live=false}Pad.destroy()}
+function apply(name){
+  if(name==="lesson"&&!(MOD==="gram"&&curLesson)){name="setup";try{location.replace("#setup")}catch(e){}navStack[navStack.length-1]="setup"}
+  if((name==="quiz"||name==="results")&&!(S&&S.live)){name="setup";try{location.replace("#setup")}catch(e){}navStack[navStack.length-1]="setup"}
+  if(name!=="quiz"&&name!=="results")leaveSession();
+  else if(name==="results"&&S){clearTimeout(S.timer);Pad.destroy()}
+  if(name==="home")refreshHome();
+  if(name==="setup")refreshSetup();
+  shown=name;show(name);
+}
+function go(name){navStack.push(name);location.hash=name;apply(name)}
+function swap(name){navStack[navStack.length-1]=name;try{location.replace("#"+name)}catch(e){location.hash=name}apply(name)}
+function goTo(name){ // revenir à un écran déjà dans l'historique, sinon le remplacer
+  const i=navStack.lastIndexOf(name);
+  if(i>=0&&i<navStack.length-1){history.go(i-(navStack.length-1))}else swap(name);
+}
+function back(){const p=PARENT[shown];if(p)goTo(p)}
+window.addEventListener("hashchange",()=>{
+  const name=hashName();if(name===shown)return;
+  const i=navStack.lastIndexOf(name);
+  if(i>=0)navStack.length=i+1;else navStack.push(name);
+  apply(name);
+});
+
+function modPct(m){const st=STORES[m],exs=MODS[m].exs;let t=0,n=0;
+  for(const ex of exs){const D=dataFor(ex,m);n+=D.length;D.forEach(d=>t+=Math.min(st[ex][d.k]||0,TARGET[ex])/TARGET[ex])}return Math.round(t/n*100)}
+function refreshHome(){
+  const pk=modPct("kanji"),pa=Math.round((modPct("hira")+modPct("kata"))/2);
+  $("kanjiBar").style.width=pk+"%";$("kanjiDesc").textContent=`${KANJI_DATA.length} kanji · ${pk} % maîtrisés`;
+  const pg=modPct("gram");$("gramBar").style.width=pg+"%";$("gramDesc").textContent=`${GRAM_DATA.length} questions · ${pg} % maîtrisées`;
+  $("kanaBar").style.width=pa+"%";$("kanaDesc").textContent=`Hiragana et katakana · ${pa} % maîtrisés`;
+}
+function levelHint(){
+  const U=MODS[MOD].unit,k=MOD!=="kanji",lvl=prefs.level,ex=prefs.ex;
+  if(lvl==="auto")return `Chaque ${U} commence en facile et passe en difficile après 3 bonnes réponses d'affilée. Une erreur le ramène en facile.`;
+  if(lvl==="facile")return ex==="lecture"?(k?"4 lectures proposées.":"4 lectures proposées pour chaque kanji."):"Le modèle est affiché en filigrane : il suffit de suivre le tracé.";
+  return ex==="lecture"?(MOD==="kanji"?"Un mot en contexte : écrivez sa lecture en kana.":"Tapez la lecture en romaji."):"Dessinez de mémoire, trait par trait.";
+}
+/* « Choisir mon lot » : grille de 5 kanji par ligne ; on sélectionne lot/5 lignes, pas forcément voisines */
+const maxRows=()=>Math.min(4,Math.max(1,Math.round(prefs.lot/5))); // taille de la présélection par défaut
+const isM=d=>streakOf(prefs.ex,d.k)>=TARGET[prefs.ex];
+function pickedRows(){
+  const max=maxRows();
+  let rows=(Array.isArray(prefs.pickRows)?prefs.pickRows:[]).filter(r=>r>=0&&r<NROWS+extraRows().length);
+  if(!rows.length){ // par défaut : les premières lignes qui contiennent des kanji à apprendre
+    const i=DATA.findIndex(d=>!isM(d));let r0=i<0?0:rowOf(i);r0=Math.min(r0,Math.max(0,NROWS-max));
+    rows=Array.from({length:max},(_,k)=>r0+k).filter(r=>r<NROWS);
+  }
+  return rows;
+}
+const rowItems=r=>r>=NROWS?extraRows()[r-NROWS].ks.map(k=>BYK[k]):ROWKEYS?DATA.filter(d=>d.c===ROWKEYS[r]):DATA.slice(r*5,r*5+5);
+const rowOf=i=>ROWKEYS?ROWKEYS.indexOf(DATA[i].c):Math.floor(i/5);
+const pickedItems=()=>[...new Set(pickedRows().slice().sort((a,b)=>a-b).flatMap(rowItems))];
+function renderGrid(scrollToSel){
+  const g=$("kgrid"),sel=pickedRows(),keep=g.scrollTop;
+  g.classList.toggle("full",MOD==="gram"); // grammaire : les 10 points visibles d'un coup, sans défilement
+  let html="";
+  if(MOD==="gram")for(let r=0;r<NROWS;r++){ // grammaire : une ligne = un point de grammaire
+    const its=DATA.filter(d=>d.c===GRAM_KEYS[r]),m=its.filter(isM).length;
+    html+=`<div class="grow-row"><button class="kblock ${sel.includes(r)?"sel":""}" data-r="${r}"><div class="gtheme"><span class="jp">${GRAM_THEMES[GRAM_KEYS[r]]}</span><small class="${m===its.length?"ok":""}">${m}/${its.length}</small></div></button><button class="cours" data-l="${GRAM_KEYS[r]}">Cours</button></div>`;
+  }
+  else for(let r=0;r<NROWS+extraRows().length;r++){
+    const its=rowItems(r),x=r>=NROWS?extraRows()[r-NROWS]:null;
+    html+=`<button class="kblock ${sel.includes(r)?"sel":""}" data-r="${r}">${x&&x.label?`<div class="klabel">${x.label}</div>`:""}<div class="krow" ${x?`style="grid-template-columns:repeat(${its.length},1fr)"`:""}>${its.map(d=>`<div class="kc jp ${isM(d)?"m":""}">${d.k}</div>`).join("")}</div></button>`;
+  }
+  g.innerHTML=html;
+  if(scrollToSel){const el=g.querySelector(".kblock.sel");if(el)g.scrollTop=el.offsetTop-g.offsetTop-6}else g.scrollTop=keep;
+}
+function refreshSetup(){
+  const kana=KANA_MODS.includes(MOD);
+  $("setupTitle").textContent=kana?"Kana":MODS[MOD].name;
+  $("scriptBox").style.display=kana?"":"none";
+  document.querySelectorAll("#segScript button").forEach(b=>b.classList.toggle("sel",b.dataset.v===MOD));
+  document.querySelectorAll(".ex").forEach(b=>b.style.display=MODS[MOD].exs.includes(b.dataset.ex)?"":"none");
+  $("lecIc").textContent=MOD==="kanji"?"やま":MOD==="hira"?"か":MOD==="kata"?"カ":"かカ";
+  $("lecTxt").textContent=MOD==="kanji"?"Kanji → lecture en kana":MOD==="mix"?"Hiragana et katakana mélangés → romaji":"Kana → romaji";
+  $("desTxt").textContent=MOD==="kanji"?"Dessiner le kanji au doigt":"Dessiner le kana au doigt";
+  document.querySelectorAll(".ex").forEach(b=>b.classList.toggle("sel",b.dataset.ex===prefs.ex));
+  document.querySelectorAll("[data-cnt]").forEach(el=>el.textContent=`${masteredCount(el.dataset.cnt)} / ${dataFor(el.dataset.cnt).length}`);
+  const learn=prefs.mode==="learn",cur=learn?prefs.lot:prefs.count;
+  document.querySelectorAll("#segMode button").forEach(b=>b.classList.toggle("sel",b.dataset.v===prefs.mode));
+  $("countLabel").textContent=learn?"Taille du lot":"Nombre de questions";
+  $("segCount").innerHTML=SIZES[prefs.mode].map(v=>`<button data-v="${v}" class="${v===cur?"sel":""}">${v===ALL?"Tous · "+ALL:v}</button>`).join("");
+  if(prefs.pick==="prof")prefs.pick="choose";
+  const canPick=learn,picking=learn&&prefs.pick==="choose";
+  $("pickBox").style.display=canPick?"":"none";
+  $("countBox").style.display=picking?"none":"";
+  document.querySelectorAll("#segPick button").forEach(b=>b.classList.toggle("sel",b.dataset.v===(picking?"choose":"auto")));
+  if(picking)renderGrid(refreshSetup.scroll);else $("kgrid").innerHTML="";
+  refreshSetup.scroll=false;
+  const left=DATA.length-masteredCount(prefs.ex);
+  const nr=picking?pickedRows().length:0;
+  $("pickHint").textContent=picking?(MOD==="gram"?`Touchez les points à travailler : ${nr} point${nr>1?"s":""} · ${pickedItems().length} questions.`:`Touchez les lignes à travailler : ${nr} ligne${nr>1?"s":""} · ${pickedItems().length} ${MODS[MOD].unit}.`):"";
+  $("pickHint").style.display=picking?"":"none";
+  $("modeHint").textContent=(learn&&!left?`Tous les ${MODS[MOD].unit} de cet exercice sont maîtrisés : une série de révision sera lancée.`:"");
+  $("modeHint").style.display=$("modeHint").textContent?"":"none";
+  document.querySelectorAll("#segLevel button").forEach(b=>b.classList.toggle("sel",b.dataset.v===prefs.level));
+  $("levelBox").style.display=prefs.ex==="sens"||prefs.ex==="gram"?"none":"";
+  $("levelHint").textContent=levelHint();
+}
+
+/* Cours de grammaire : explication courte + exemples (contenu rédigé pour l'appli) */
+const EX=(jp,fr)=>`<div class="lx"><div class="jp">${jp}</div><div class="lfr">${fr}</div></div>`;
+const LESSONS={
+p1:`<div class="pt"><span class="jp">は</span><span class="pr">wa</span></div><p>Annonce le <b>thème</b> de la phrase : « quant à… ».</p>
+${EX("わたし<u>は</u> がくせいです。","Je suis étudiant.")}
+<div class="pt"><span class="jp">が</span><span class="pr">ga</span></div><p>Marque le <b>sujet</b>, surtout :</p>
+<ul><li>avec あります / います ;</li><li>avec すき, きらい, じょうず, わかります ;</li><li>après un mot interrogatif (だれ, なに…) : jamais だれは.</li></ul>
+${EX("ねこ<u>が</u> います。","Il y a un chat.")}
+${EX("わたしは いぬ<u>が</u> すきです。","J'aime les chiens.")}
+${EX("だれ<u>が</u> きましたか。","Qui est venu ?")}
+<div class="pt"><span class="jp">を</span><span class="pr">o</span></div><p>Marque l'<b>objet</b> de l'action : ce qu'on mange, lit, achète…</p>
+${EX("パン<u>を</u> たべます。","Je mange du pain.")}
+${EX("にほんご<u>を</u> べんきょうします。","J'étudie le japonais.")}`,
+p2:`<div class="pt"><span class="jp">に</span><span class="pr">ni</span></div><p>Indique un point précis :</p>
+<ul><li>un <b>moment</b> (heure, jour) ;</li><li>l'<b>endroit où l'on est</b> (avec あります / います) ;</li><li>la <b>destination</b> ;</li><li>la <b>personne</b> à qui l'on écrit, donne, téléphone.</li></ul>
+${EX("７じ<u>に</u> おきます。","Je me lève à 7 h.")}
+${EX("つくえの うえ<u>に</u> ほんが あります。","Il y a un livre sur le bureau.")}
+${EX("がっこう<u>に</u> いきます。","Je vais à l'école.")}
+${EX("ともだち<u>に</u> てがみを かきます。","J'écris une lettre à un ami.")}
+<div class="pt"><span class="jp">で</span><span class="pr">de</span></div><p>Indique :</p>
+<ul><li>le <b>lieu d'une action</b> ;</li><li>le <b>moyen</b> (transport, outil, langue).</li></ul>
+${EX("としょかん<u>で</u> ほんを よみます。","Je lis des livres à la bibliothèque.")}
+${EX("バス<u>で</u> いきます。","J'y vais en bus.")}
+${EX("にほんご<u>で</u> はなします。","Je parle en japonais.")}
+<div class="pt"><span class="jp">へ</span><span class="pr">e</span></div><p>Indique la <b>direction</b>, comme に avec いきます / きます / かえります.</p>
+${EX("あした きょうと<u>へ</u> いきます。","Demain, je vais à Kyoto.")}
+<p class="tip">Astuce : on <i>est</i> quelque part → に ; on <i>fait</i> quelque chose quelque part → で.</p>`,
+p3:`<div class="pt"><span class="jp">と</span><span class="pr">to</span></div><p>Veut dire « et » (liste complète) ou « avec » quelqu'un.</p>
+${EX("パン<u>と</u> たまごを かいました。","J'ai acheté du pain et des œufs.")}
+${EX("ともだち<u>と</u> いきます。","J'y vais avec un ami.")}
+<div class="pt"><span class="jp">や</span><span class="pr">ya</span></div><p>Veut dire « et… entre autres » (quelques exemples seulement).</p>
+${EX("ほん<u>や</u> ペンが あります。","Il y a des livres, des stylos, etc.")}
+<div class="pt"><span class="jp">も</span><span class="pr">mo</span></div><p>Veut dire « aussi ». Il remplace は, が ou を.</p>
+${EX("わたし<u>も</u> がくせいです。","Moi aussi, je suis étudiant.")}
+<p>Avec un mot interrogatif et une négation, も veut dire « rien » ou « personne » :</p>
+${EX("なに<u>も</u> ありません。","Il n'y a rien.")}
+${EX("だれ<u>も</u> いません。","Il n'y a personne.")}
+<div class="pt"><span class="jp">の</span><span class="pr">no</span></div><p>Relie deux noms : « le … de … ».</p>
+${EX("わたし<u>の</u> かばん","mon sac")}
+<div class="pt"><span class="jp">か</span><span class="pr">ka</span></div><p>En fin de phrase = question ; entre deux noms = « ou ».</p>
+${EX("これは なんです<u>か</u>。","Qu'est-ce que c'est ?")}`,
+p4:`<div class="pt"><span class="jp">から</span><span class="pr">kara</span><span class="jp">まで</span><span class="pr">made</span></div><p>から = « à partir de », まで = « jusqu'à » (temps ou lieu).</p>
+${EX("９じ<u>から</u> ５じ<u>まで</u> はたらきます。","Je travaille de 9 h à 17 h.")}
+${EX("うち<u>から</u> えき<u>まで</u> あるきます。","Je marche de chez moi jusqu'à la gare.")}
+<p><b>から</b> après une phrase = « parce que » (la cause vient d'abord).</p>
+${EX("さむいです<u>から</u>、うちに います。","Il fait froid, donc je reste à la maison.")}
+<div class="pt"><span class="jp">より</span><span class="pr">yori</span></div><p>Veut dire « que » dans une comparaison.</p>
+${EX("でんしゃは バス<u>より</u> はやいです。","Le train est plus rapide que le bus.")}
+<p>Pour demander lequel des deux : <span class="jp">A と B と どちらが…</span> ; réponse : <span class="jp">B の ほうが…</span></p>
+${EX("いぬと ねこと <u>どちらが</u> すきですか。 — ねこ<u>の ほうが</u> すきです。","Chiens ou chats ? — Je préfère les chats.")}`,
+v:`<p>La forme polie en <b>-ます</b> a 4 formes. Les mots de temps (きのう, あした, まいにち) indiquent laquelle choisir.</p>
+<table><tr><th></th><th>Forme</th><th>Exemple</th></tr>
+<tr><td>Présent / futur</td><td class="jp">〜ます</td><td class="jp">たべます</td></tr>
+<tr><td>Négatif</td><td class="jp">〜ません</td><td class="jp">たべません</td></tr>
+<tr><td>Passé</td><td class="jp">〜ました</td><td class="jp">たべました</td></tr>
+<tr><td>Passé négatif</td><td class="jp">〜ませんでした</td><td class="jp">たべませんでした</td></tr></table>
+${EX("きのう えいがを み<u>ました</u>。","Hier, j'ai vu un film.")}
+${EX("あした がっこうへ いき<u>ます</u>。","Demain, je vais à l'école.")}
+<h3>Verbes courants du N5</h3>
+<table class="vlist"><tr><th>Dictionnaire</th><th>Forme -ます</th><th>Sens</th></tr>
+${[["いく","いきます","aller"],["くる","きます","venir"],["かえる","かえります","rentrer"],["する","します","faire"],["たべる","たべます","manger"],["のむ","のみます","boire"],["みる","みます","voir, regarder"],["きく","ききます","écouter"],["よむ","よみます","lire"],["かく","かきます","écrire"],["はなす","はなします","parler"],["かう","かいます","acheter"],["あう","あいます","rencontrer"],["まつ","まちます","attendre"],["おきる","おきます","se lever"],["ねる","ねます","se coucher"],["わかる","わかります","comprendre"],["すむ","すみます","habiter"],["ある","あります","il y a (choses)"],["いる","います","il y a (êtres vivants)"]].map(([a,b,c])=>`<tr><td class="jp">${a}</td><td class="jp">${b}</td><td>${c}</td></tr>`).join("")}</table>`,
+a:`<p>Il y a deux sortes d'adjectifs, qui ne se conjuguent pas pareil.</p>
+<h3>Adjectifs en い (ex. たかい, cher / haut)</h3>
+<table><tr><td>Présent</td><td class="jp">たかいです</td></tr><tr><td>Négatif</td><td class="jp">たかくないです</td></tr>
+<tr><td>Passé</td><td class="jp">たかかったです</td></tr><tr><td>Passé négatif</td><td class="jp">たかくなかったです</td></tr>
+<tr><td>Devant un nom</td><td class="jp">たかい やま</td></tr><tr><td>Pour relier</td><td class="jp">やすくて おいしい</td></tr></table>
+<p class="tip">Exception : いい (bien) → よくないです, よかったです.</p>
+<h3>Adjectifs en な (ex. しずか, calme)</h3>
+<table><tr><td>Présent</td><td class="jp">しずかです</td></tr><tr><td>Négatif</td><td class="jp">しずかじゃありません</td></tr>
+<tr><td>Passé</td><td class="jp">しずかでした</td></tr><tr><td>Passé négatif</td><td class="jp">しずかじゃありませんでした</td></tr>
+<tr><td>Devant un nom</td><td class="jp">しずか<u>な</u> こうえん</td></tr><tr><td>Pour relier</td><td class="jp">しずかで きれい</td></tr></table>
+<p class="tip">Pièges : きれい et きらい finissent par い, mais ce sont des adjectifs en な.</p>
+<h3>Adjectifs courants du N5</h3>
+<p><b>En い :</b> <span class="jp">おおきい, ちいさい, たかい, やすい, あたらしい, ふるい, おもしろい, おいしい, さむい, あつい, ながい, いい</span></p>
+<p><b>En な :</b> <span class="jp">しずか, にぎやか, きれい, げんき, ゆうめい, すき, きらい, じょうず, へた, ひま</span></p>`,
+te:`<p>La forme en <b>-て</b> sert à relier des actions et à construire beaucoup de tournures.</p>
+<h3>Comment la former</h3>
+<table><tr><th>Verbe finit par</th><th>→ て</th><th>Exemple</th></tr>
+<tr><td>-る (type たべる, みる)</td><td class="jp">て</td><td class="jp">たべる → たべて</td></tr>
+<tr><td class="jp">う・つ・る</td><td class="jp">って</td><td class="jp">かう → かって, まつ → まって</td></tr>
+<tr><td class="jp">む・ぶ・ぬ</td><td class="jp">んで</td><td class="jp">よむ → よんで, あそぶ → あそんで</td></tr>
+<tr><td class="jp">く</td><td class="jp">いて</td><td class="jp">かく → かいて</td></tr>
+<tr><td class="jp">ぐ</td><td class="jp">いで</td><td class="jp">およぐ → およいで</td></tr>
+<tr><td class="jp">す</td><td class="jp">して</td><td class="jp">はなす → はなして</td></tr>
+<tr><td>Irréguliers</td><td></td><td class="jp">する → して, くる → きて, いく → いって</td></tr></table>
+<p class="tip">Les verbes en -る comme かえる (rentrer) suivent la ligne う・つ・る : かえって.</p>
+<h3>À quoi elle sert</h3>
+${EX("ここに なまえを かい<u>て ください</u>。","Écrivez votre nom ici, s'il vous plaît. (demande)")}
+${EX("いま あめが ふって <u>います</u>。","Il pleut en ce moment. (action en cours)")}
+${EX("しゃしんを とって<u>も いいですか</u>。","Je peux prendre une photo ? (permission)")}
+${EX("ごはんを たべ<u>て</u>、がっこうへ いきます。","Je mange, puis je vais à l'école. (enchaîner)")}
+${EX("たばこを すわ<u>ないで ください</u>。","Ne fumez pas, s'il vous plaît. (interdiction polie)")}`,
+w:`<p><b>〜たい です</b> = vouloir faire. On remplace ます par たい.</p>
+${EX("たべます → たべ<u>たい</u>です","je veux manger")}
+${EX("にほんへ いき<u>たい</u>です。","Je veux aller au Japon.")}
+<p>Négatif : <span class="jp">たべたくないです</span>. L'objet peut prendre が ou を :</p>
+${EX("みず<u>が</u> のみたいです。","Je veux boire de l'eau.")}
+<p><b>〜ましょう</b> = « faisons… » (proposer de faire ensemble).</p>
+${EX("いっしょに いき<u>ましょう</u>。","Allons-y ensemble.")}
+<p><b>〜ましょうか</b> = proposer son aide : « voulez-vous que… ? »</p>
+${EX("まどを あけ<u>ましょうか</u>。","J'ouvre la fenêtre ?")}
+<p><b>〜ませんか</b> = invitation polie : « et si on… ? »</p>
+${EX("いっしょに たべ<u>ませんか</u>。 — ええ、たべましょう。","On mange ensemble ? — Oui, mangeons.")}`,
+e:`<p>Pour dire « il y a » :</p>
+<ul><li><b>あります</b> pour les <b>choses</b> et les plantes</li><li><b>います</b> pour les <b>êtres vivants</b> (personnes, animaux)</li></ul>
+${EX("つくえの うえに ほんが <u>あります</u>。","Il y a un livre sur le bureau.")}
+${EX("こうえんに こどもが <u>います</u>。","Il y a des enfants au parc.")}
+<p>Structure : <span class="jp">lieu に + chose が + あります</span>. Pour dire où se trouve une chose connue : <span class="jp">chose は + lieu に + あります</span>.</p>
+${EX("ほん<u>は</u> つくえの うえ<u>に</u> あります。","Le livre est sur le bureau.")}
+<p>Négatif : ありません / いません.</p>
+${EX("きょうしつに だれも <u>いません</u>。","Il n'y a personne dans la salle.")}
+<p>あります sert aussi à dire « avoir » :</p>
+${EX("じかんが <u>ありません</u>。","Je n'ai pas le temps.")}`,
+d:`<p>Les démonstratifs vont par série : <b>こ</b> (près de moi), <b>そ</b> (près de toi), <b>あ</b> (loin de nous deux), <b>ど</b> (question).</p>
+<table class="demo"><tr><th></th><th>こ</th><th>そ</th><th>あ</th><th>ど</th></tr>
+<tr><td>Chose (seul)</td><td class="jp">これ</td><td class="jp">それ</td><td class="jp">あれ</td><td class="jp">どれ</td></tr>
+<tr><td>+ nom</td><td class="jp">この</td><td class="jp">その</td><td class="jp">あの</td><td class="jp">どの</td></tr>
+<tr><td>Lieu</td><td class="jp">ここ</td><td class="jp">そこ</td><td class="jp">あそこ</td><td class="jp">どこ</td></tr>
+<tr><td>Direction (poli)</td><td class="jp">こちら</td><td class="jp">そちら</td><td class="jp">あちら</td><td class="jp">どちら</td></tr></table>
+${EX("<u>これ</u>は なんですか。","Qu'est-ce que c'est (ceci) ?")}
+${EX("<u>この</u> ほんは わたしのです。","Ce livre est à moi.")}
+${EX("トイレは <u>どこ</u>ですか。","Où sont les toilettes ?")}
+<p class="tip">これ / それ / あれ s'emploient seuls ; この / その / あの sont toujours suivis d'un nom.</p>`
+};
+
+let curLesson=null;
+function openLesson(key){curLesson=key;$("lessonTitle").textContent=GRAM_THEMES[key];$("lessonBody").innerHTML=LESSONS[key]||"";go("lesson")}
+
+/* =====================================================================
+   SESSION
+   ===================================================================== */
+let S=null; // {ex, items:[{it,level}], idx, score, missed, locked}
+
+function levelFor(ex,k){
+  if(ex==="sens"||ex==="gram")return "easy";
+  if(prefs.level==="facile")return "easy";
+  if(prefs.level==="difficile")return "hard";
+  return streakOf(ex,k)>=UNLOCK?"hard":"easy";
+}
+function buildDeck(ex,n){
+  const scored=DATA.map(it=>({it,w:Math.min(streakOf(ex,it.k),TARGET[ex])+Math.random()*2.5}));
+  scored.sort((a,b)=>a.w-b.w);
+  return shuffle(scored.slice(0,Math.min(n,DATA.length)).map(x=>x.it));
+}
+function startSession(list){
+  const ex=prefs.ex;
+  S={ex,mode:"serie",items:list.map(it=>({it,level:levelFor(ex,it.k)})),idx:0,score:0,missed:[],locked:false,timer:null};
+  if(ex==="dessin")KVG.prefetch(list.flatMap(i=>[...i.k]));
+  S.live=true;
+  if(shown==="quiz"||shown==="results")swap("quiz");else go("quiz");
+  render();
+}
+/* Mode Apprentissage : le lot choisi (5, 10, 20, Tous) tourne en boucle.
+   Quand il reste moins de 5 kanji non maîtrisés, un nouveau kanji (même thème, ordre de la liste)
+   entre dans le lot, dans la limite de 5 ajouts par session. Le même kanji n'est jamais posé deux fois de suite. */
+const MIN_ACTIVE=5,MAX_ADDED=5,MAX_REVIEWS=3,REVIEW_EVERY=5;
+function startLearn(){
+  const ex=prefs.ex;
+  if(prefs.pick==="choose"){
+    const list=pickedItems();
+    S={ex,mode:"learn",theme:"lot",noReview:true,initial:list.length,added:0,relearn:0,
+       relearnSet:list.filter(d=>streakOf(ex,d.k)>=TARGET[ex]),reviews:0,reviewed:[],graduated:[],pool:[],
+       queue:shuffle(list),done:0,items:[],idx:-1,score:0,missed:[],locked:false,timer:null,lastOk:false};
+    if(ex==="dessin")KVG.prefetch(list.flatMap(i=>[...i.k]));
+    S.live=true;
+    if(shown==="quiz"||shown==="results")swap("quiz");else go("quiz");
+    pullNext();render();return;
+  }
+  let pool=DATA.filter(d=>streakOf(ex,d.k)<TARGET[ex]);
+  if(MOD==="mix")pool=shuffle(pool); // Hardcore : tout reste mélangé, même en Apprentissage
+  if(!pool.length)return startSession(buildDeck(ex,prefs.lot));
+  const first=pool.splice(0,Math.min(prefs.lot,pool.length));
+  S={ex,mode:"learn",initial:first.length,added:0,relearn:0,relearnSet:[],reviews:0,reviewed:[],graduated:[],pool,queue:shuffle(first),done:0,items:[],idx:-1,
+     score:0,missed:[],locked:false,timer:null,lastOk:false};
+  if(ex==="dessin")KVG.prefetch(first.concat(pool.slice(0,MAX_ADDED)).flatMap(i=>[...i.k]));
+  S.live=true;
+  if(shown==="quiz"||shown==="results")swap("quiz");else go("quiz");
+  pullNext();render();
+}
+const learnTotal=()=>S.initial+S.added+S.relearn;
+/* Révision : un kanji déjà maîtrisé, posé une seule fois. Juste → il repart ; faux → il rejoint le lot. */
+function pickReview(exclude){
+  const c=DATA.filter(d=>d!==exclude&&!S.queue.includes(d)&&!S.reviewed.includes(d)&&!S.graduated.includes(d)&&streakOf(S.ex,d.k)>=TARGET[S.ex]);
+  return c.length?c[Math.floor(Math.random()*c.length)]:null;
+}
+function pullNext(){
+  const last=S.items.length?S.items[S.idx].it:null;
+  if(!S.noReview&&S.items.length%REVIEW_EVERY===REVIEW_EVERY-1&&S.reviews<MAX_REVIEWS){
+    const r=pickReview(last);
+    if(r){S.reviews++;S.reviewed.push(r);S.items.push({it:r,level:levelFor(S.ex,r.k),filler:true});S.idx=S.items.length-1;return}
+  }
+  let it=S.queue[0],filler=false;
+  if(it===last){
+    if(S.queue.length>1){[S.queue[0],S.queue[1]]=[S.queue[1],S.queue[0]];it=S.queue[0]}
+    else{ // plus aucun autre kanji en cours : on intercale un kanji déjà maîtrisé, en révision
+      it=pickReview(last);
+      if(!it){let cand=S.graduated.filter(d=>d!==last);if(!cand.length)cand=DATA.filter(d=>d!==last&&!S.queue.includes(d));it=cand[Math.floor(Math.random()*cand.length)]}
+      else S.reviewed.push(it);
+      filler=true;
+    }
+  }
+  if(!filler)S.queue.shift();
+  S.items.push({it,level:levelFor(S.ex,it.k),filler});S.idx=S.items.length-1;
+}
+function requeue(){
+  const cur=S.items[S.idx];
+  if(cur.filler){ // révision ratée : le kanji redevient à apprendre et rejoint le lot
+    if(!S.lastOk&&!S.queue.includes(cur.it)){S.relearn++;S.relearnSet.push(cur.it);S.queue.splice(Math.min(S.queue.length,2),0,cur.it)}
+    return;
+  }
+  const it=cur.it;
+  // kanji revenu d'une révision ratée : une seule bonne réponse suffit pour le valider à nouveau
+  if(S.relearnSet.includes(it)&&S.lastOk){store[S.ex][it.k]=Math.max(streakOf(S.ex,it.k),TARGET[S.ex]);save()}
+  if(streakOf(S.ex,it.k)>=TARGET[S.ex]){
+    S.done++;S.graduated.push(it);
+    if(S.queue.length<MIN_ACTIVE&&S.added<MAX_ADDED&&S.pool.length){
+      const n=S.pool.shift();S.added++;
+      S.queue.splice(Math.min(S.queue.length,1),0,n);
+    }
+    return;
+  }
+  S.queue.splice(Math.min(S.queue.length,S.lastOk?4:2),0,it);
+}
+function record(ok){
+  const {it,level}=S.items[S.idx];
+  const cur=streakOf(S.ex,it.k);
+  S.lastOk=ok;
+  if(ok){S.score++;store[S.ex][it.k]=(level==="hard"?Math.max(cur,UNLOCK):cur)+1;}
+  else{store[S.ex][it.k]=0;if(!S.missed.includes(it))S.missed.push(it);}
+  save();
+}
+function next(){
+  clearTimeout(S.timer);
+  if(Pad.active)Pad.destroy();
+  if(S.mode==="learn"){
+    requeue();
+    if(!S.queue.length)return finish();
+    pullNext();return render();
+  }
+  S.idx++;
+  if(S.idx>=S.items.length)return finish();
+  render();
+}
+
+/* ---------- Rendu d'une question ---------- */
+function render(){
+  S.locked=false;clearTimeout(S.timer);
+  const {it,level}=S.items[S.idx];
+  if(S.mode==="learn"){
+    $("countTxt").textContent=`✓ ${S.done} / ${learnTotal()}`;
+    $("progBar").style.width=(S.done/learnTotal()*100)+"%";
+  }else{
+    $("countTxt").textContent=`${S.idx+1} / ${S.items.length}`;
+    $("progBar").style.width=(S.idx/S.items.length*100)+"%";
+  }
+  $("feedback").className="feedback";$("feedback").innerHTML="";
+  const lvl=S.ex==="sens"||S.ex==="gram"?"":`<span class="lvl ${level==="hard"?"hard":"easy"}">${level==="hard"?"Difficile":"Facile"}</span>`;
+  const st=Math.min(streakOf(S.ex,it.k),UNLOCK);
+  const dots=`<div class="streak">${Array.from({length:UNLOCK},(_,i)=>`<i class="${i<st?"on":""}"></i>`).join("")}</div>`;
+  const revTag=S.items[S.idx].filler?`<span class="lvl easy" style="background:var(--blue-soft);color:var(--blue)">Révision</span>`:"";
+  if(S.ex==="gram"){
+    $("stage").innerHTML=revTag+`<div class="gtag">${esc(GRAM_THEMES[it.c])}</div><div class="sentence jp">${esc(it.q).replace("（　）",'<span class="blank"></span>')}</div><div class="question">Choisissez ce qui convient</div>${dots}`;
+    renderGramChoices(it);
+  }else if(S.ex==="sens"){
+    $("stage").innerHTML=revTag+`<div class="kanji jp">${it.k}</div><div class="question">Que signifie ce kanji ?</div>${dots}`;
+    renderChoices(it,"sens");
+  }else if(S.ex==="lecture"&&isKanaIt(it)){
+    $("stage").innerHTML=revTag+`${lvl}<div class="kanji jp">${it.k}</div><div class="question">${level==="hard"?"Tapez la lecture en romaji":"Comment se lit ce kana ?"}</div>${dots}`;
+    if(level==="hard")renderRomaji(it);else renderChoices(it,"romaji");
+  }else if(S.ex==="lecture"&&level==="easy"){
+    $("stage").innerHTML=revTag+`${lvl}<div class="kanji jp">${it.k}</div><div class="question">Comment se lit ce kanji ?</div>${dots}`;
+    renderChoices(it,"lecture");
+  }else if(S.ex==="lecture"){
+    const c=CTX[it.k];
+    $("stage").innerHTML=revTag+`${lvl}<div class="sentence jp">${esc(c.s).replace(/\{(.+?)\}/,"<u>$1</u>")}</div><div class="question">Écrivez la lecture du mot souligné</div>`;
+    renderTyped(it);
+  }else if(isKanaIt(it)){
+    $("stage").innerHTML=revTag+`${lvl}<div class="prompt-fr">${esc(it.m)}</div><div class="prompt-kana">${it.t==="hira"?"hiragana":"katakana"}</div><div class="question">${level==="hard"?"Dessinez le kana de mémoire":"Suivez le modèle trait par trait"}</div>`;
+    renderDraw(it,level);
+  }else{
+    const main=READ[it.k].kun[0]||it.r;
+    $("stage").innerHTML=revTag+`${lvl}<div class="prompt-fr">${esc(it.m)}</div><div class="prompt-kana jp">${esc(it.r)} · ${esc(READ[it.k].on.join("、")||main)}</div><div class="question">${level==="hard"?"Dessinez le kanji de mémoire":"Suivez le modèle trait par trait"}</div>`;
+    renderDraw(it,level);
+  }
+}
+
+/* ---------- QCM ---------- */
+function distractors(it,field){
+  const val=d=>field==="sens"?d.m:d.r;
+  const pool=DATA.filter(d=>d!==it&&isKanaIt(d)===isKanaIt(it)&&(!isKanaIt(it)||d.k.length===it.k.length)); // kana avec kana (yōon avec yōon), kanji avec kanji
+  const same=shuffle(pool.filter(d=>d.c===it.c));
+  const other=shuffle(pool.filter(d=>d.c!==it.c));
+  const out=[],seen=new Set([val(it)]);
+  for(const d of same.concat(other)){if(seen.has(val(d)))continue;seen.add(val(d));out.push(d);if(out.length===3)break}
+  return out;
+}
+function renderChoices(it,field){
+  const opts=shuffle([it,...distractors(it,field)]);
+  $("answer").innerHTML=`<div class="pills"><button class="pill amber" id="idk">Je ne sais pas</button></div><div class="choices" id="choices"></div>`;
+  const box=$("choices");
+  opts.forEach(o=>{
+    const b=document.createElement("button");
+    b.className="choice"+(field==="lecture"?" kana":"");
+    b.innerHTML=field==="lecture"?`<span class="main jp">${esc(o.r)}</span><span class="rom">${esc(romaji(o.r))}</span>`:field==="romaji"?`<span class="main" style="font-size:26px">${esc(o.m)}</span>`:`<span class="main">${esc(o.m)}</span>`;
+    b.dataset.ok=o===it?"1":"";
+    b.onclick=()=>answerChoice(o===it,b);
+    box.appendChild(b);
+  });
+  $("idk").onclick=()=>answerChoice(false,null);
+}
+function renderGramChoices(it){
+  const opts=shuffle([it.a,...it.ds]);
+  $("answer").innerHTML=`<div class="pills"><button class="pill amber" id="idk">Je ne sais pas</button></div><div class="choices gram" id="choices"></div>`;
+  const box=$("choices");
+  opts.forEach((o,i)=>{
+    const b=document.createElement("button");b.className="choice";
+    b.innerHTML=`<span class="num">${i+1}</span><span class="main jp">${esc(o)}</span>`;
+    b.dataset.ok=o===it.a?"1":"";b.onclick=()=>answerChoice(o===it.a,b);box.appendChild(b);
+  });
+  $("idk").onclick=()=>answerChoice(false,null);
+}
+function answerChoice(ok,btn){
+  if(S.locked)return;S.locked=true;
+  $("idk").disabled=true;
+  document.querySelectorAll(".choice").forEach(c=>{
+    if(c.dataset.ok)c.classList.add("good");else if(c===btn)c.classList.add("bad");else c.classList.add("dim");
+  });
+  record(ok);
+  showFeedback(ok,btn?null:"idk");
+}
+
+/* ---------- Réponse tapée en kana (clavier intégré ou clavier japonais du téléphone) ---------- */
+const KANA_COLS=["あいうえお","かきくけこ","さしすせそ","たちつてと","なにぬねの","はひふへほ","まみむめも","や ゆ よ","らりるれろ","わ を ん"];
+const DAK="かがきぎくぐけげこごさざしじすずせぜそぞただちぢつづてでとどはばひびふぶへべほぼ";
+const HAN="はぱひぴふぷへぺほぽ";
+const SML="あぁいぃうぅえぇおぉやゃゆゅよょつっ";
+const pairOf=(map,ch)=>{for(let i=0;i<map.length;i+=2){if(map[i]===ch)return map[i+1];if(map[i+1]===ch)return map[i]}return null};
+const baseOf=ch=>{for(const m of [DAK,HAN]){for(let i=0;i<m.length;i+=2)if(m[i+1]===ch)return m[i]}return ch};
+function modKana(ch,kind){
+  const b=baseOf(ch);
+  if(kind==="dak"){const v=pairOf(DAK,b);return v?(ch===v?b:v):ch}
+  if(kind==="han"){const v=pairOf(HAN,b);return v?(ch===v?b:v):ch}
+  const v=pairOf(SML,ch);return v||ch;
+}
+function renderTyped(it){
+  const sys=prefs.kbd==="system";
+  let grid="";
+  for(let r=0;r<5;r++)for(const col of KANA_COLS){const ch=col[r];grid+=ch&&ch!==" "?`<button class="kk jp" data-k="${ch}">${ch}</button>`:`<span></span>`}
+  $("answer").innerHTML=`<div class="typed">
+    <div class="field" id="field"><div class="kana-preview jp" id="kprev"></div>
+      <input id="tin" class="jp" type="text" lang="ja" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Réponse en kana" style="${sys?"":"display:none"}"></div>
+    <div class="pad-msg" id="kmsg" style="min-height:0;margin:0"></div>
+    <div class="kpad" id="kpad" style="${sys?"display:none":""}"><div class="kgrid50">${grid}</div>
+      <div class="kmods"><button class="kk mod jp big" data-m="dak" aria-label="dakuten">゛</button><button class="kk mod jp big" data-m="han" aria-label="handakuten">゜</button><button class="kk mod" data-m="sml">小</button><button class="kk jp" data-k="ー">ー</button><button class="kk mod" data-m="del">⌫</button></div></div>
+    <div class="pills"><button class="pill amber" id="skip">Passer</button><button class="pill blue" id="submit">Valider</button></div>
+    <button class="link" id="kbdSwitch" style="margin-top:4px">${sys?"Utiliser le clavier de l'appli":"Utiliser le clavier japonais du téléphone"}</button></div>`;
+  let val="";
+  const prev=$("kprev"),sub=$("submit"),tin=$("tin");
+  const upd=()=>{prev.textContent=val;prev.classList.toggle("caret",!S.locked&&!sys);sub.classList.toggle("solid",val.length>0);
+    $("kmsg").textContent=/[A-Za-z]/.test(val)?"Écrivez en kana : activez le clavier japonais (Kana ou Romaji → kana) sur votre téléphone.":""};
+  if(sys){prev.style.display="none";
+    tin.addEventListener("input",()=>{val=tin.value.trim();upd()});
+    tin.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();sub.click()}});
+    setTimeout(()=>{try{tin.focus({preventScroll:true})}catch(e){}},60);
+  }
+  $("kpad").onclick=e=>{
+    const b=e.target.closest(".kk");if(!b||S.locked)return;
+    if(b.dataset.k){if(val.length<12)val+=b.dataset.k}
+    else if(b.dataset.m==="del")val=val.slice(0,-1);
+    else if(val)val=val.slice(0,-1)+modKana(val.slice(-1),b.dataset.m);
+    upd();
+  };
+  sub.onclick=()=>{if(!val||/[A-Za-z]/.test(val))return sys&&tin.focus();answerTyped(it,val)};
+  $("skip").onclick=()=>answerTyped(it,null);
+  $("kbdSwitch").onclick=()=>{if(S.locked)return;prefs.kbd=sys?"app":"system";savePrefs();renderTyped(it)};
+  upd();
+}
+function answerTyped(it,val){
+  if(S.locked)return;S.locked=true;
+  const c=CTX[it.k];
+  const got=val==null?null:kata2hira(val).replace(/\s|・/g,"");
+  const ok=got!=null&&c.ans.includes(got);
+  const tin=$("tin");tin.disabled=true;tin.blur();
+  const prev=$("kprev");prev.style.display="";prev.classList.remove("caret");if(got!=null)prev.textContent=got;
+  tin.style.display="none";
+  $("field").classList.add(ok?"good":"bad");
+  $("skip").disabled=true;$("submit").disabled=true;$("kbdSwitch").style.display="none";
+  $("kpad").style.display="none";
+  record(ok);
+  showFeedback(ok,val==null?"idk":null,true);
+}
+
+/* ---------- Kana, niveau difficile : on tape la lecture en romaji ---------- */
+const ROMA_ALT={shi:["si"],chi:["ti"],tsu:["tu"],fu:["hu"],ji:["zi","di"],zu:["du"],wo:["o"],n:["nn","n'"],
+  sha:["sya"],shu:["syu"],sho:["syo"],cha:["tya","cya"],chu:["tyu","cyu"],cho:["tyo","cyo"],ja:["jya","zya"],ju:["jyu","zyu"],jo:["jyo","zyo"]};
+function renderRomaji(it){
+  $("answer").innerHTML=`<div class="typed">
+    <label class="field" id="field"><input id="rin" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Réponse en romaji (ex. ka)"></label>
+    <div class="pills"><button class="pill amber" id="skip">Passer</button><button class="pill blue" id="submit">Valider</button></div></div>`;
+  const rin=$("rin"),sub=$("submit");
+  rin.addEventListener("input",()=>sub.classList.toggle("solid",rin.value.trim().length>0));
+  rin.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sub.click()}});
+  sub.onclick=()=>{if(!rin.value.trim())return rin.focus();answerRomaji(it,rin.value)};
+  $("skip").onclick=()=>answerRomaji(it,null);
+  setTimeout(()=>{try{rin.focus({preventScroll:true})}catch(e){}},60);
+}
+function answerRomaji(it,val){
+  if(S.locked)return;S.locked=true;
+  const got=val==null?null:val.trim().toLowerCase().replace(/\s/g,"");
+  const ok=got!=null&&(got===it.r||(ROMA_ALT[it.r]||[]).includes(got));
+  const rin=$("rin");rin.disabled=true;rin.blur();
+  $("field").classList.add(ok?"good":"bad");
+  $("skip").disabled=true;$("submit").disabled=true;
+  record(ok);showFeedback(ok,val==null?"idk":null);
+}
+
+/* ---------- Feedback ---------- */
+function readingsHTML(it){
+  if(it.t==="gram")return `<div class="rm">${esc(it.fr)}</div>`;
+  if(isKanaIt(it))return `<div class="rd"><span class="tag">${it.t==="hira"?"Katakana":"Hiragana"}</span><span class="jp" style="font-size:20px">${it.alt}</span></div>`;
+  const r=READ[it.k]||{on:[],kun:[]};
+  const fmt=list=>list.length?list.map(x=>`<span class="jp">${esc(x)}</span> <span class="rm">${esc(romaji(x))}</span>`).join(", "):`<span class="rm">—</span>`;
+  return `<div class="rd"><span class="tag">On</span>${fmt(r.on)}</div><div class="rd"><span class="tag">Kun</span>${fmt(r.kun)}</div>`;
+}
+function ctxHTML(it){
+  const c=CTX[it.k];
+  return `<div class="ctx"><div class="jp">${esc(c.s).replace(/\{(.+?)\}/,"<u>$1</u>")}</div>
+    <div>→ <span class="jp">${esc(c.ans[0])}</span> <span class="rm">${esc(romaji(c.ans[0]))}</span></div>
+    <div class="rm">${esc(c.fr)}</div></div>`;
+}
+function showFeedback(ok,kind,withCtx,customActions){
+  const it=S.items[S.idx].it;
+  if(it.t==="gram"){
+    const fb=$("feedback");
+    fb.innerHTML=`<div class="ft"><div class="verdict ${ok?"ok":"ko"}">${ok?"Bonne réponse !":kind==="idk"?"Voici la réponse :":"Pas tout à fait."}</div>
+      <div class="jp gsent">${esc(it.q).replace("（　）",`<u>${esc(it.a)}</u>`)}</div><div class="rm">${esc(it.fr)}</div><div class="gex">${esc(it.ex)}</div></div>
+      <button class="next" id="nextBtn">Suivant</button>`;
+    fb.classList.add("show");$("nextBtn").onclick=next;
+    requestAnimationFrame(()=>fb.scrollIntoView({behavior:"smooth",block:"nearest"}));return;
+  }
+  const verdict=ok?(S.ex==="dessin"?"Bien tracé !":"Bonne réponse !"):(kind==="idk"?"Voici la réponse :":(S.ex==="dessin"?"À retravailler":"Pas tout à fait."));
+  const fb=$("feedback");
+  fb.innerHTML=`<div class="fk jp">${it.k}</div><div class="ft"><div class="verdict ${ok?"ok":"ko"}">${verdict}</div>
+    <div class="mean">${esc(it.m)}</div>${readingsHTML(it)}${withCtx?ctxHTML(it):""}</div>`+
+    (customActions||`<button class="next" id="nextBtn">Suivant</button>`);
+  fb.classList.add("show");
+  const nb=$("nextBtn");if(nb)nb.onclick=next;
+  requestAnimationFrame(()=>fb.scrollIntoView({behavior:"smooth",block:"nearest"}));
+}
+
+/* =====================================================================
+   ÉCRITURE : tracés KanjiVG + vérification trait par trait
+   ===================================================================== */
+const KVG={
+  mem:{},pending:{},
+  hex:k=>k.codePointAt(0).toString(16).padStart(5,"0"),
+  urls:h=>[`https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@master/kanji/${h}.svg`,
+           `https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/${h}.svg`],
+  parse(txt){
+    const doc=new DOMParser().parseFromString(txt,"image/svg+xml");
+    const ps=[...doc.querySelectorAll("path")].map(p=>{const m=/-s(\d+)$/.exec(p.getAttribute("id")||"");return m?{n:+m[1],d:p.getAttribute("d")}:null}).filter(Boolean);
+    ps.sort((a,b)=>a.n-b.n);
+    return ps.length?ps.map(p=>p.d):null;
+  },
+  async fetchOne(url){
+    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),7000);
+    try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw 0;return await r.text()}finally{clearTimeout(t)}
+  },
+  get(k){
+    if(this.mem[k]!==undefined)return Promise.resolve(this.mem[k]);
+    if(this.pending[k])return this.pending[k];
+    const h=this.hex(k);
+    try{const c=localStorage.getItem("kvg:"+h);if(c){this.mem[k]=JSON.parse(c);return Promise.resolve(this.mem[k])}}catch(e){}
+    this.pending[k]=(async()=>{
+      for(const u of this.urls(h)){
+        try{const strokes=this.parse(await this.fetchOne(u));
+          if(strokes){this.mem[k]=strokes;try{localStorage.setItem("kvg:"+h,JSON.stringify(strokes))}catch(e){}return strokes}}catch(e){}
+      }
+      this.mem[k]=null;return null;
+    })();
+    return this.pending[k];
+  },
+  prefetch(ks){let i=0;const run=()=>{if(i<ks.length)this.get(ks[i++]).finally(run)};for(let n=0;n<4;n++)run();}
+};
+
+/* Tracés d'un ou plusieurs caractères (yōon : き + petit ゃ) ; chaque caractère a sa case de 109 de large */
+function getStrokes(k){
+  const chars=[...k];
+  return Promise.all(chars.map(ch=>KVG.get(ch))).then(all=>all.some(a=>!a)?null:all.flatMap((arr,i)=>arr.map(d=>({d,dx:109*i}))));
+}
+const P=s=>`<path d="${s.d}"${s.dx?` transform="translate(${s.dx} 0)"`:""}/>`;
+const glyphs=k=>[...k].map((ch,i)=>`<text class="jp" x="${109*i+54.5}" y="92" text-anchor="middle" font-size="94">${ch}</text>`).join("");
+const NS="http://www.w3.org/2000/svg";
+const N_SAMPLES=24;
+function samplePath(s){
+  const m=$("measure");const p=document.createElementNS(NS,"path");p.setAttribute("d",s.d);m.appendChild(p);
+  const L=p.getTotalLength();const pts=[];
+  for(let i=0;i<N_SAMPLES;i++){const q=p.getPointAtLength(L*i/(N_SAMPLES-1));pts.push([q.x+(s.dx||0),q.y])}
+  m.removeChild(p);return {pts,len:L};
+}
+function resample(pts,n){
+  if(pts.length<2)pts=[pts[0],pts[0]];
+  const d=[0];for(let i=1;i<pts.length;i++)d.push(d[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const L=d[d.length-1];if(L===0)return Array.from({length:n},()=>pts[0].slice());
+  const out=[];let j=0;
+  for(let i=0;i<n;i++){const t=L*i/(n-1);while(j<d.length-2&&d[j+1]<t)j++;
+    const seg=d[j+1]-d[j]||1,u=(t-d[j])/seg;out.push([pts[j][0]+(pts[j+1][0]-pts[j][0])*u,pts[j][1]+(pts[j+1][1]-pts[j][1])*u])}
+  return out;
+}
+const pathLen=pts=>{let s=0;for(let i=1;i<pts.length;i++)s+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return s};
+function avgDist(a,b){let s=0;for(let i=0;i<a.length;i++)s+=Math.hypot(a[i][0]-b[i][0],a[i][1]-b[i][1]);return s/a.length}
+/* Un trait correspond s'il suit la même forme, dans le même sens, à peu près au même endroit */
+function strokeScore(user,exp){
+  const u=resample(user,N_SAMPLES),e=exp.pts;
+  const d=avgDist(u,e),dr=avgDist(u,e.slice().reverse());
+  const ul=pathLen(user),ratio=exp.len>8?ul/exp.len:1;
+  return {d,dr,ratio};
+}
+const TOL=15; // en unités KanjiVG (cadre de 109)
+const okScore=s=>s.d<TOL&&s.ratio>0.35&&s.ratio<2.6;
+
+const Pad={
+  active:false,
+  init(it,level){
+    this.active=true;this.it=it;this.level=level;this.strokes=null;this.exp=[];this.cur=0;
+    this.mist=0;this.mistHere=0;this.hinted=false;this.drawing=null;this.done=false;this.free=false;this.freeStrokes=[];
+    this.practice=false;this.retryable=false;
+  },
+  destroy(){this.active=false;clearTimeout(this.anim)}
+};
+
+function renderDraw(it,level){
+  Pad.init(it,level);
+  const n=[...it.k].length,W=109*n;Pad.n=n;
+  let grid="";for(let i=0;i<n;i++)grid+=`<line x1="${109*i+54.5}" y1="0" x2="${109*i+54.5}" y2="109"/>`+(i?`<line class="sep" x1="${109*i}" y1="0" x2="${109*i}" y2="109"/>`:"");
+  $("answer").innerHTML=`<div class="padwrap">
+    <div class="pad${n>1?" wide":""}" id="pad" style="aspect-ratio:${n}/1"><svg viewBox="0 0 ${W} 109" id="padsvg">
+      <g class="grid">${grid}<line x1="0" y1="54.5" x2="${W}" y2="54.5"/></g>
+      <g class="ghost" id="gGhost"></g><g class="ink" id="gInk"></g><g class="free" id="gFree"></g>
+      <g class="wrong" id="gWrong"></g><g class="hintg" id="gHint"></g><g class="answerg" id="gAns"></g><g class="live" id="gLive"></g>
+    </svg><div class="loading" id="padLoading">Chargement du tracé…</div><div class="scount" id="sCount"></div></div>
+    <div class="pad-msg" id="padMsg"></div>
+    <div class="pad-tools"><button class="pill amber" id="idk">Je ne sais pas</button>
+      <button class="pill blue" id="checkBtn" style="display:none">Vérifier</button>
+      <button class="icon-btn" id="clearBtn" aria-label="Recommencer le tracé">↺</button></div></div>`;
+  const myIdx=S.idx;
+  getStrokes(it.k).then(strokes=>{
+    if(!Pad.active||S.idx!==myIdx||S.locked)return;
+    $("padLoading").remove();
+    if(strokes){Pad.strokes=strokes;Pad.exp=strokes.map(samplePath);updCount();
+      if(level==="easy")$("gGhost").innerHTML=strokes.map(P).join("");}
+    else setupFree(it,level);
+  });
+  bindPad();
+  $("idk").onclick=()=>drawGiveUp();
+  $("clearBtn").onclick=()=>{if(S.locked){if(Pad.retryable)startPractice();return}Pad.cur=0;Pad.freeStrokes=[];$("gInk").innerHTML="";$("gFree").innerHTML="";$("gHint").innerHTML="";$("padMsg").textContent="";updCount();
+    if(Pad.free){$("gAns").innerHTML="";$("feedback").className="feedback";$("feedback").innerHTML="";$("idk").disabled=false}};
+}
+function setupFree(it,level){
+  Pad.free=true;
+  if(level==="easy")$("gGhost").innerHTML=glyphs(it.k).replace(/class="jp"/g,'class="ghosttext jp"');
+  $("padMsg").textContent="Vérification automatique indisponible ici : comparez vous-même.";
+  const cb=$("checkBtn");cb.style.display="";cb.classList.add("solid");
+  cb.onclick=()=>{
+    if(S.locked&&!Pad.practice)return;
+    $("gAns").innerHTML=glyphs(it.k);
+    if(S.locked){$("padMsg").textContent="Comparez avec le modèle. ↺ pour recommencer.";return} // entraînement après un échec
+    $("idk").disabled=true;
+    showFeedback(true,null,false,`<div class="fb-actions"><button class="yes" id="selfYes">✓ Réussi</button><button class="no" id="selfNo">✗ Raté</button></div>`);
+    $("feedback").querySelector(".verdict").textContent="C'était bon ?";$("feedback").querySelector(".verdict").className="verdict";
+    $("selfYes").onclick=()=>{record(true);S.locked=true;Pad.done=true;showFeedback(true,null);enableRetry()};
+    $("selfNo").onclick=()=>{record(false);S.locked=true;Pad.done=true;showFeedback(false,null);enableRetry()};
+  };
+}
+/* Compteur de traits dans le coin de la zone de dessin : on sait toujours combien il en reste */
+function updCount(){const el=$("sCount");if(!el)return;el.textContent=Pad.strokes&&!Pad.free?`trait ${Math.min(Pad.cur+1,Pad.strokes.length)} / ${Pad.strokes.length}`:"";
+  if(Pad.strokes&&Pad.cur>=Pad.strokes.length)el.textContent=`${Pad.strokes.length} / ${Pad.strokes.length} ✓`}
+function padPoint(e){
+  const r=$("padsvg").getBoundingClientRect();
+  return [(e.clientX-r.left)/r.width*109*(Pad.n||1),(e.clientY-r.top)/r.height*109];
+}
+function bindPad(){
+  const pad=$("pad");
+  pad.addEventListener("pointerdown",e=>{
+    if((S.locked&&!Pad.practice)||(!Pad.strokes&&!Pad.free)||Pad.done)return;
+    e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(_){}
+    Pad.drawing=[padPoint(e)];
+    $("gLive").innerHTML=`<polyline points=""/>`;
+  });
+  pad.addEventListener("pointermove",e=>{
+    if(!Pad.drawing)return;e.preventDefault();
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    for(const ev of evs)Pad.drawing.push(padPoint(ev));
+    $("gLive").firstChild.setAttribute("points",Pad.drawing.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" "));
+  });
+  const end=e=>{if(!Pad.drawing)return;const pts=Pad.drawing;Pad.drawing=null;$("gLive").innerHTML="";strokeDone(pts)};
+  pad.addEventListener("pointerup",end);pad.addEventListener("pointercancel",end);
+}
+function strokeDone(pts){
+  if(Pad.free){
+    Pad.freeStrokes.push(pts);
+    $("gFree").insertAdjacentHTML("beforeend",`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}"/>`);
+    return;
+  }
+  if(pathLen(pts)<1.5&&Pad.exp[Pad.cur].len>8)return; // simple tapotement
+  const exp=Pad.exp[Pad.cur];const sc=strokeScore(pts,exp);
+  if(okScore(sc)){
+    $("gInk").insertAdjacentHTML("beforeend",P(Pad.strokes[Pad.cur]));
+    $("gHint").innerHTML="";$("padMsg").textContent="";
+    Pad.cur++;Pad.mistHere=0;updCount();
+    if(Pad.cur>=Pad.strokes.length)(Pad.practice?practiceFinished:drawFinished)();
+    return;
+  }
+  Pad.mist++;Pad.mistHere++;
+  let msg="Pas tout à fait, réessayez ce trait.";
+  if(sc.dr<TOL&&sc.ratio>0.35)msg="Bonne forme, mais dans le mauvais sens.";
+  else{for(let j=Pad.cur+1;j<Pad.exp.length;j++){if(okScore(strokeScore(pts,Pad.exp[j]))){msg=`Mauvais ordre : ce trait vient plus tard (n° ${j+1}).`;break}}}
+  if(Pad.mistHere>=2){msg+=" Indice affiché.";Pad.hinted=true;animateStroke($("gHint"),Pad.strokes[Pad.cur],true)}
+  $("padMsg").textContent=msg;
+  const g=$("gWrong");g.innerHTML=`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}"/>`;
+  setTimeout(()=>{const pl=g.firstChild;if(pl)pl.style.opacity="0"},250);
+  setTimeout(()=>{g.innerHTML=""},800);
+}
+function animateStroke(g,s,replace,dur=600){
+  if(replace)g.innerHTML="";
+  const p=document.createElementNS(NS,"path");p.setAttribute("d",s.d);if(s.dx)p.setAttribute("transform",`translate(${s.dx} 0)`);g.appendChild(p);
+  const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;
+  p.getBoundingClientRect();
+  p.style.transition=`stroke-dashoffset ${dur}ms ease-in-out`;p.style.strokeDashoffset="0";
+  return p;
+}
+function drawFinished(){
+  Pad.done=true;S.locked=true;
+  const ok=!Pad.hinted&&Pad.mist<=2;
+  $("pad").classList.add(ok?"ok":"ko");
+  $("idk").disabled=true;
+  $("padMsg").textContent=Pad.mist===0?"Parfait, aucune erreur !":`${Pad.mist} erreur${Pad.mist>1?"s":""} de tracé.`;
+  record(ok);showFeedback(ok,null);
+  enableRetry(); // même réussi, on peut retracer pour s'entraîner
+}
+/* Après un échec : ↺ permet de retracer le kanji pour s'entraîner (le résultat reste compté comme raté) */
+function enableRetry(){
+  Pad.retryable=true;const b=$("clearBtn");b.disabled=false;b.classList.add("retry");b.textContent="↺ Réessayer";
+}
+function startPractice(){
+  clearTimeout(Pad.anim);
+  Object.assign(Pad,{practice:true,done:false,cur:0,mist:0,mistHere:0,hinted:false,freeStrokes:[]});
+  ["gInk","gHint","gWrong","gFree","gAns"].forEach(id=>$(id).innerHTML="");
+  $("gGhost").innerHTML=Pad.level==="easy"?(Pad.strokes?Pad.strokes.map(P).join(""):glyphs(Pad.it.k).replace(/class="jp"/g,'class="ghosttext jp"')):"";
+  $("pad").classList.remove("ok","ko");
+  $("padMsg").textContent=Pad.level==="easy"?"Entraînement : suivez le modèle.":"Entraînement : retracez le kanji de mémoire.";
+  updCount();
+  const b=$("clearBtn");b.classList.remove("retry");b.textContent="↺";
+  if(Pad.free){const cb=$("checkBtn");cb.disabled=false;$("padMsg").textContent="Entraînement : redessinez puis touchez Vérifier."}
+}
+function practiceFinished(){
+  Pad.done=true;
+  $("pad").classList.add(Pad.mist===0?"ok":"ko");
+  $("padMsg").textContent=Pad.mist===0?"Bien retracé, sans erreur !":`Retracé avec ${Pad.mist} erreur${Pad.mist>1?"s":""}. Encore une fois ?`;
+  enableRetry();
+}
+function drawGiveUp(){
+  if(S.locked)return;S.locked=true;Pad.done=true;
+  $("idk").disabled=true;$("clearBtn").disabled=true;
+  const doneAnim=()=>{showFeedback(false,"idk");enableRetry()};
+  const cb=$("checkBtn");if(cb)cb.disabled=true;
+  record(false);
+  if(!Pad.strokes){
+    $("gAns").innerHTML=glyphs(Pad.it.k);
+    doneAnim();return;
+  }
+  $("gInk").innerHTML="";$("gHint").innerHTML="";$("gGhost").innerHTML=Pad.strokes.map(P).join("");
+  $("padMsg").textContent="Ordre des traits :";
+  let i=0;const step=()=>{if(!Pad.active)return;if(i>=Pad.strokes.length){doneAnim();return}
+    animateStroke($("gInk"),Pad.strokes[i++],false,450);Pad.anim=setTimeout(step,520)};
+  step();
+}
+
+/* =====================================================================
+   RÉSULTATS
+   ===================================================================== */
+function finish(){
+  $("progBar").style.width="100%";
+  const n=S.items.length,pct=S.score/n,learn=S.mode==="learn";
+  $("againBtn").textContent=learn?(S.theme?"Recommencer ce lot":"Lot suivant"):"Nouvelle série";
+  $("againBtn").className="btn "+(learn||!S.missed.length?"btn-primary":"btn-ghost");
+  if(learn){
+    const err=n-S.score;
+    const u=MOD==="gram"?["question maîtrisée","questions maîtrisées"]:[MODS[MOD].unit+" maîtrisé",MODS[MOD].unit+" maîtrisés"];
+    $("scoreBig").innerHTML=`${S.done}<small> ${S.done>1?u[1]:u[0]}</small>`;
+    $("scoreMsg").textContent=`Lot terminé 🎉 ${n} question${n>1?"s":""}, ${err} erreur${err>1?"s":""}.`;
+  }else{
+    $("scoreBig").innerHTML=`${S.score}<small> / ${n}</small>`;
+    $("scoreMsg").textContent=pct===1?"Parfait ! 素晴らしい！":pct>=.8?"Très bien, continuez comme ça !":pct>=.5?"Pas mal, encore un peu d'entraînement.":"Courage, c'est la répétition qui paie.";
+  }
+  $("missedLabel").textContent=learn?"Ceux qui vous ont résisté":"À revoir";
+  const box=$("missed");
+  if(S.missed.length){
+    $("missedLabel").style.display="";$("retryMissedBtn").style.display=learn?"none":"";
+    box.innerHTML=S.missed.map(it=>`<div class="miss"><div class="mk jp" ${it.t==="gram"?'style="font-size:20px"':""}>${it.t==="gram"?esc(it.a):it.k}</div><div class="mt"><b>${esc(it.m)}</b>${readingsHTML(it)}</div></div>`).join("");
+  }else{
+    $("missedLabel").style.display="none";$("retryMissedBtn").style.display="none";
+    box.innerHTML=`<div class="perfect">Aucune erreur sur cette série 🎉</div>`;
+  }
+  swap("results");
+}
+
+/* =====================================================================
+   ÉVÉNEMENTS
+   ===================================================================== */
+$("goKanji").onclick=()=>{setModule("kanji");go("setup")};
+$("goKana").onclick=()=>{setModule(kanaLast);go("setup")};
+$("goGram").onclick=()=>{setModule("gram");go("setup")};
+document.querySelectorAll("#segScript button").forEach(b=>b.onclick=()=>{kanaLast=b.dataset.v;try{localStorage.setItem("renshuu:kanaScript",kanaLast)}catch(e){}setModule(kanaLast);refreshSetup()});
+$("aboutBtn").onclick=()=>go("about");
+$("aboutBack").onclick=back;
+$("backHome").onclick=back;
+document.querySelectorAll(".ex").forEach(b=>b.onclick=()=>{prefs.ex=b.dataset.ex;savePrefs();setModule(MOD);refreshSetup()});
+$("segCount").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(prefs.mode==="learn")prefs.lot=+b.dataset.v;else prefs.count=+b.dataset.v;savePrefs();refreshSetup()};
+document.querySelectorAll("#segMode button").forEach(b=>b.onclick=()=>{prefs.mode=b.dataset.v;savePrefs();refreshSetup()});
+document.querySelectorAll("#segPick button").forEach(b=>b.onclick=()=>{prefs.pick=b.dataset.v;savePrefs();refreshSetup.scroll=true;refreshSetup()});
+$("kgrid").onclick=e=>{const c=e.target.closest(".cours");if(c){openLesson(c.dataset.l);return}
+  const b=e.target.closest(".kblock");if(!b)return;const r=+b.dataset.r,max=maxRows();
+  let rows=pickedRows();
+  if(rows.includes(r)){if(rows.length>1)rows=rows.filter(x=>x!==r)}   // retirer une ligne (au moins une reste)
+  else rows.push(r);                                                  // ajouter, sans limite
+  prefs.pickRows=rows;savePrefs();refreshSetup()};
+document.querySelectorAll("#segLevel button").forEach(b=>b.onclick=()=>{prefs.level=b.dataset.v;savePrefs();refreshSetup()});
+const launch=()=>prefs.mode==="learn"?startLearn():startSession(buildDeck(prefs.ex,prefs.count));
+$("startBtn").onclick=launch;
+$("lessonBack").onclick=back;
+$("lessonPractice").onclick=()=>{prefs.mode="learn";prefs.pick="choose";prefs.pickRows=[GRAM_KEYS.indexOf(curLesson)];savePrefs();startLearn()};
+$("quitBtn").onclick=back;
+$("againBtn").onclick=launch;
+$("retryMissedBtn").onclick=()=>startSession(shuffle(S.missed));
+$("homeBtn").onclick=()=>goTo("home");
+let resetArmed=false;
+$("resetBtn").onclick=()=>{
+  const b=$("resetBtn");
+  if(!resetArmed){resetArmed=true;b.textContent="Touchez encore pour confirmer";setTimeout(()=>{resetArmed=false;b.textContent="Remettre la progression à zéro"},3000);return}
+  Object.keys(store).forEach(k=>store[k]={});save();resetArmed=false;b.textContent="Progression remise à zéro";refreshSetup();
+};
+{const n=hashName();const start=(n==="quiz"||n==="results")?"setup":n;
+ navStack=[start];if(location.hash.slice(1)!==start){try{location.replace("#"+start)}catch(e){}}apply(start);}
+</script>
+</body>
+</html>

@@ -952,7 +952,7 @@ let MOD="kanji",store,prefs,ALL,NROWS,SIZES;
 function dataFor(ex,m=MOD){return MODS[m].data}
 let ROWKEYS=null; // lignes de la grille « Choisir mon lot » : par thème (grammaire) ou par ligne du tableau (kana)
 function setModule(m){
-  MOD=m;store=STORES[m];prefs=PREFS[m];
+  MOD=m;store=STORES[m];prefs=PREFS[m];try{sessionStorage.setItem("renshuu:mod",m)}catch(e){}
   if(!MODS[m].exs.includes(prefs.ex))prefs.ex=MODS[m].exs[0];
   DATA=dataFor(prefs.ex,m);ALL=DATA.length;
   ROWKEYS=m==="gram"?GRAM_KEYS:KANA_MODS.includes(m)?[...new Set(DATA.map(d=>d.c))]:null;
@@ -960,6 +960,7 @@ function setModule(m){
   SIZES={serie:[10,25,50,ALL],learn:[5,10,20,ALL]};
   if(prefs.count>ALL||prefs.count>=100)prefs.count=ALL;if(prefs.lot>ALL||prefs.lot>=100)prefs.lot=ALL;
 }
+let MOD_SAVED=null;try{MOD_SAVED=sessionStorage.getItem("renshuu:mod")}catch(e){}
 setModule("kanji");
 const save=()=>{try{localStorage.setItem(KEY_GRAM,JSON.stringify(STORES.gram));localStorage.setItem(KEY,JSON.stringify(STORES.kanji));localStorage.setItem(KEY_KANA,JSON.stringify({hira:STORES.hira,kata:STORES.kata,mix:STORES.mix}))}catch(e){}};
 const savePrefs=()=>{try{localStorage.setItem(PREF_GRAM,JSON.stringify(PREFS.gram));localStorage.setItem(PREF,JSON.stringify(PREFS.kanji));localStorage.setItem(PREF_KANA,JSON.stringify({hira:PREFS.hira,kata:PREFS.kata,mix:PREFS.mix}))}catch(e){}};
@@ -1227,7 +1228,7 @@ ${EX("トイレは <u>どこ</u>ですか。","Où sont les toilettes ?")}
 };
 
 let curLesson=null;
-function openLesson(key){curLesson=key;$("lessonTitle").textContent=GRAM_THEMES[key];$("lessonBody").innerHTML=LESSONS[key]||"";go("lesson")}
+function openLesson(key){curLesson=key;try{sessionStorage.setItem("renshuu:lesson",key)}catch(e){}$("lessonTitle").textContent=GRAM_THEMES[key];$("lessonBody").innerHTML=LESSONS[key]||"";go("lesson")}
 
 /* =====================================================================
    SESSION
@@ -1847,6 +1848,9 @@ $("resetBtn").onclick=()=>{
   if(!resetArmed){resetArmed=true;b.textContent="Touchez encore pour confirmer";setTimeout(()=>{resetArmed=false;b.textContent="Remettre la progression à zéro"},3000);return}
   Object.keys(store).forEach(k=>store[k]={});save();resetArmed=false;b.textContent="Progression remise à zéro";refreshSetup();
 };
+// après un rafraîchissement : rester sur le même module et le même cours
+try{const m=MOD_SAVED;if(m&&MODS[m]&&m!==MOD)setModule(m);
+  const l=sessionStorage.getItem("renshuu:lesson");if(MOD==="gram"&&l&&LESSONS[l]){curLesson=l;$("lessonTitle").textContent=GRAM_THEMES[l];$("lessonBody").innerHTML=LESSONS[l]}}catch(e){}
 {const n=hashName();const start=(n==="quiz"||n==="results")?"setup":n;
  navStack=[start];if(location.hash.slice(1)!==start){try{location.replace("#"+start)}catch(e){}}apply(start);}
 </script>

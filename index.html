@@ -136,6 +136,11 @@ h1{font-size:25px;margin:0;font-weight:700;letter-spacing:-.01em}
 .lesson .pt:first-child{margin-top:4px;padding-top:0;border-top:0}
 .lesson .pt .jp{font-size:40px;font-weight:700;line-height:1;color:var(--text)}
 .lesson .pt .pr{font-size:15px;color:var(--muted);margin-right:10px}
+/* Pas de sélection de texte ni de menu « Copier » pendant les exercices (iPhone) */
+#quiz,#quiz *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#quiz input{-webkit-user-select:text;user-select:text}
+.pad,.pad *{-webkit-tap-highlight-color:transparent}
+.pad svg text{pointer-events:none}
 /* ---------- Quiz ---------- */
 #quiz{max-width:560px}
 .top{display:flex;align-items:center;gap:14px;height:44px;flex:none}
@@ -1563,9 +1568,13 @@ function padPoint(e){
 }
 function bindPad(){
   const pad=$("pad");
+  // iPhone : empêcher la loupe, la sélection de texte et le menu « Copier » pendant le tracé
+  const block=e=>{if(e.cancelable)e.preventDefault()};
+  for(const t of ["touchstart","touchmove","touchend","contextmenu","selectstart","gesturestart","dblclick"])pad.addEventListener(t,block,{passive:false});
   pad.addEventListener("pointerdown",e=>{
     if((S.locked&&!Pad.practice)||(!Pad.strokes&&!Pad.free)||Pad.done)return;
     e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(_){}
+    try{const s=window.getSelection&&window.getSelection();if(s)s.removeAllRanges()}catch(_){}
     Pad.drawing=[padPoint(e)];
     $("gLive").innerHTML=`<polyline points=""/>`;
   });

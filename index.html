@@ -426,7 +426,7 @@ h1{font-size:25px;margin:0;font-weight:700;letter-spacing:-.01em}
   </div>
   <div class="lesson" id="lessonBody"></div>
   <div class="grow" style="min-height:18px"></div>
-  <button class="btn btn-primary" id="lessonPractice">S'entraîner sur ce point</button>
+  <button class="btn btn-primary" id="lessonPractice">S'entraîner sur ce point · 10 questions</button>
 </section>
 
 <!-- ============ QUIZ ============ -->
@@ -1644,7 +1644,7 @@ function renderGrid(scrollToSel){
   let html="";
   if(MOD==="gram")for(let r=0;r<NROWS;r++){ // grammaire : une ligne = un point de grammaire
     const c=GRAM_KEYS[r],subs=Object.entries(GRAM_SUBS[c]);
-    html+=`<div class="grow-row"><button class="kblock" data-r="${r}"><div class="gtheme"><span class="jp">${GRAM_THEMES[c]}</span><div class="gsubs">${subs.map(([s,l])=>{const ok=subOk(c,s);return `<span class="gsub jp ${ok?"ok":""}">${l}${ok?" ✓":""}</span>`}).join("")}</div></div></button><button class="cours" data-l="${GRAM_KEYS[r]}">Cours</button></div>`;
+    html+=`<div class="grow-row"><div class="kblock" data-r="${r}"><div class="gtheme"><span class="jp">${GRAM_THEMES[c]}</span><div class="gsubs">${subs.map(([s,l])=>{const ok=subOk(c,s);return `<span class="gsub jp ${ok?"ok":""}">${l}${ok?" ✓":""}</span>`}).join("")}</div></div></div><button class="cours" data-l="${GRAM_KEYS[r]}">Cours</button></div>`;
   }
   else for(let r=0;r<NROWS+extraRows().length;r++){
     const its=rowItems(r),x=r>=NROWS?extraRows()[r-NROWS]:null;
@@ -1685,7 +1685,7 @@ function refreshSetup(){
   const nr=picking?pickedRows().length:0;
   $("startBtn").disabled=picking&&nr===0;
   $("startBtn").style.display=MOD==="gram"?"none":"";
-  $("pickHint").textContent=!picking?"":MOD==="gram"?"Touchez un cours pour lancer 10 questions.":nr===0?("Touchez au moins une ligne."):(MOD==="gram"?`10 questions par cours · ${nr*10} au total.`:`${nr} ligne${nr>1?"s":""} · ${pickedItems().length} ${MODS[MOD].unit}.`);
+  $("pickHint").textContent=!picking?"":MOD==="gram"?"Ouvrez un cours, puis « S'entraîner sur ce point » (10 questions).":nr===0?("Touchez au moins une ligne."):(MOD==="gram"?`10 questions par cours · ${nr*10} au total.`:`${nr} ligne${nr>1?"s":""} · ${pickedItems().length} ${MODS[MOD].unit}.`);
   $("pickHint").style.display=picking?"":"none";
   $("modeHint").textContent=(learn&&!left?`Tous les ${MODS[MOD].unit} de cet exercice sont maîtrisés : une série de révision sera lancée.`:"");
   $("modeHint").style.display=$("modeHint").textContent?"":"none";
@@ -2446,7 +2446,7 @@ document.querySelectorAll("#segMode button").forEach(b=>b.onclick=()=>{prefs.mod
 document.querySelectorAll("#segPick button").forEach(b=>b.onclick=()=>{prefs.pick=b.dataset.v;savePrefs();refreshSetup.scroll=true;refreshSetup()});
 $("kgrid").onclick=e=>{const c=e.target.closest(".cours");if(c){openLesson(c.dataset.l);return}
   const b=e.target.closest(".kblock");if(!b)return;const r=+b.dataset.r;
-  if(MOD==="gram"){prefs.pickRows=[r];savePrefs();launch();return} // grammaire : toucher un cours lance ses 10 questions
+  if(MOD==="gram")return; // grammaire : la ligne ne fait rien, on passe par « Cours » puis « S'entraîner sur ce point »
   let rows=pickedRows();
   if(rows.includes(r))rows=rows.filter(x=>x!==r);                     // retirer une ligne
   else rows.push(r);                                                  // ajouter, sans limite

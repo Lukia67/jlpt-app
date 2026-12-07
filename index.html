@@ -355,6 +355,7 @@ h1{font-size:25px;margin:0;font-weight:700;letter-spacing:-.01em}
     <div class="seg" id="segScript"><button data-v="hira">Hiragana</button><button data-v="kata">Katakana</button><button data-v="mix">Hardcore 🔥</button></div>
   </div>
 
+  <div id="exBox">
   <div class="label" style="margin-top:10px">Exercice</div>
   <div class="ex-list">
     <button class="ex" data-ex="sens">
@@ -379,14 +380,17 @@ h1{font-size:25px;margin:0;font-weight:700;letter-spacing:-.01em}
     </button>
   </div>
 
+  </div>
+  <div id="modeBox">
   <div class="label">Mode</div>
   <div class="seg" id="segMode">
     <button data-v="learn">Apprentissage</button><button data-v="serie">Série</button>
   </div>
+  </div>
   <div class="hint" id="modeHint"></div>
 
   <div id="pickBox">
-    <div class="label">Lot</div>
+    <div class="label" id="pickLabel">Lot</div>
     <div class="seg" id="segPick"><button data-v="auto">Suite automatique</button><button data-v="choose">Choisir mon lot</button></div>
     <div class="hint" id="pickHint"></div>
     <div class="kgrid" id="kgrid"></div>
@@ -695,167 +699,760 @@ const KATA_DATA=HIRA_DATA.map(d=>({k:toKata(d.k),m:d.m,r:d.r,note:d.note,c:d.c,t
 /* Hardcore : hiragana et katakana mélangés */
 const MIX_DATA=[];HIRA_DATA.forEach((d,i)=>{MIX_DATA.push(d,KATA_DATA[i])});
 /* Grammaire : thème | phrase avec （　） | bonne réponse | 3 pièges | traduction | explication */
-const GRAM_SRC=`p1|わたし（　）がくせいです。|は|を,に,で|Je suis étudiant.|は marque le thème de la phrase : « moi, je suis étudiant ». を marque l'objet d'un verbe, impossible ici.
-p1|まいあさ コーヒー（　）のみます。|を|に,で,へ|Je bois du café tous les matins.|を marque l'objet de l'action : ce que l'on boit, mange, lit…
-p1|あそこに ねこ（　）います。|が|を,で,へ|Il y a un chat là-bas.|Avec います / あります, ce qui existe est marqué par が.
-p1|わたしは いぬ（　）すきです。|が|を,で,へ|J'aime les chiens.|すき (aimer) prend が pour la chose aimée, pas を. Même chose avec きらい, じょうず, わかります.
-p1|だれ（　）きましたか。|が|は,を,で|Qui est venu ?|Un mot interrogatif sujet (だれ, なに, どれ) prend toujours が, jamais は.
-p1|にほんご（　）べんきょうします。|を|に,が,へ|J'étudie le japonais.|Ce que l'on étudie est l'objet du verbe : を.
-p1|あには せ（　）たかいです。|が|を,に,で|Mon grand frère est grand.|Structure A は B が + adjectif : « quant à A, son B est… » (ici : sa taille est haute).
-p2|まいにち ７じ（　）おきます。|に|で,を,が|Je me lève à 7 h tous les jours.|に indique un moment précis : une heure, un jour, un mois.
-p2|としょかん（　）ほんを よみます。|で|に,を,が|Je lis des livres à la bibliothèque.|で indique le lieu où se passe une action. に indique plutôt où l'on est ou où l'on va.
-p2|あした きょうと（　）いきます。|へ|で,を,が|Demain, je vais à Kyoto.|へ (prononcé « e ») indique la direction. に serait aussi correct avec いきます.
-p2|つくえの うえ（　）ほんが あります。|に|で,を,へ|Il y a un livre sur le bureau.|Avec あります / います, le lieu où se trouve la chose prend に, pas で.
-p2|バス（　）がっこうへ いきます。|で|に,を,が|Je vais à l'école en bus.|で indique aussi le moyen : en bus, en japonais, avec des baguettes.
-p2|ともだち（　）てがみを かきます。|に|で,を,や|J'écris une lettre à un ami.|に indique la personne à qui l'on écrit, donne ou téléphone.
-p2|にほんご（　）はなして ください。|で|に,が,へ|Parlez en japonais, s'il vous plaît.|La langue utilisée est un moyen : で.
-p3|ともだち（　）えいがを みました。|と|を,に,で|J'ai vu un film avec un ami.|と après une personne = « avec ».
-p3|たなかさんは がくせいです。わたし（　）がくせいです。|も|を,に,で|M. Tanaka est étudiant. Moi aussi, je suis étudiant.|も = « aussi ». Il prend la place de は ou de が.
-p3|これは わたし（　）かばんです。|の|が,を,に|C'est mon sac.|の relie deux noms : « le sac de moi », donc « mon sac ».
-p3|つくえの うえに ほん（　）ペンが あります。|や|を,で,に|Sur le bureau, il y a des livres, des stylos, etc.|や énumère quelques exemples (« entre autres »). と donnerait la liste complète.
-p3|これは なんです（　）。|か|を,に,で|Qu'est-ce que c'est ?|か à la fin de la phrase la transforme en question.
-p3|にほん（　）くるまは たかいです。|の|を,に,が|Les voitures japonaises sont chères.|の relie deux noms : « les voitures du Japon ».
-p3|ひとりで いきますか、ともだち（　）いきますか。|と|を,の,や|Tu y vas seul ou avec un ami ?|と = « avec » quelqu'un, comme dans ともだちと いきます.
-p4|がっこうは ９じ（　）３じまでです。|から|まで,に,で|L'école, c'est de 9 h à 15 h.|から = « à partir de », まで = « jusqu'à ». On les utilise souvent ensemble.
-p4|うちから えき（　）あるきます。|まで|から,が,の|Je marche de chez moi jusqu'à la gare.|まで marque le point d'arrivée : « jusqu'à ».
-p4|でんしゃは バス（　）はやいです。|より|から,まで,で|Le train est plus rapide que le bus.|より = « que » dans une comparaison : A は B より + adjectif.
-p4|あたまが いたいです（　）、きょうは やすみます。|から|まで,より,を|J'ai mal à la tête, donc je me repose aujourd'hui.|から après une phrase = « parce que ». La cause vient avant から.
-p4|いぬと ねこと どちら（　）すきですか。|が|を,は,に|Tu préfères les chiens ou les chats ?|Dans « A と B と どちらが… », どちら est un mot interrogatif sujet : il prend が.
-p4|ねこ（　）いぬの ほうが すきです。|より|から,まで,で|Je préfère les chiens aux chats.|A より B の ほうが… = « B plutôt que A ».
-v|きのう えいがを（　）。|みました|みます,みません,みましょう|Hier, j'ai vu un film.|きのう (hier) demande le passé : -ます devient -ました.
-v|あした がっこうへ（　）。|いきます|いきました,いきませんでした,いって|Demain, je vais à l'école.|Le présent en -ます sert aussi pour le futur.
-v|きのうは なにも（　）。|たべませんでした|たべません,たべました,たべます|Hier, je n'ai rien mangé.|なにも + négation = « rien ». Avec きのう, il faut le passé négatif : -ませんでした.
-v|まいばん ９じに（　）。|ねます|ねました,ねませんでした,ねて|Je me couche à 21 h tous les soirs.|まいばん (chaque soir) = une habitude : présent en -ます.
-v|せんしゅう ともだちに（　）。|あいました|あいます,あいましょう,あって|J'ai vu un ami la semaine dernière.|せんしゅう (la semaine dernière) demande le passé : -ました.
-v|A：きのう テニスを しましたか。 B：いいえ、（　）。|しませんでした|しません,しました,します|Tu as joué au tennis hier ? — Non, je n'en ai pas fait.|La question est au passé, la réponse négative aussi : -ませんでした.
-a|この へやは（　）です。|ひろい|ひろいな,ひろく,ひろいで|Cette pièce est spacieuse.|Adjectif en い + です, tel quel, sans な.
-a|しずか（　）こうえんですね。|な|の,い,で|Quel parc calme !|Un adjectif en な garde な devant un nom : しずかな こうえん.
-a|きのうは さむ（　）です。|かった|い,くて,だった|Hier, il faisait froid.|Passé d'un adjectif en い : さむい → さむかった です.
-a|この ほんは あまり（　）。|おもしろくないです|おもしろいです,おもしろかったです,おもしろいでした|Ce livre n'est pas très intéressant.|あまり + négation = « pas très ». Négatif d'un adjectif en い : い → くない です.
-a|この まちは（　）です。|にぎやか|にぎやかな,にぎやかい,にぎやかの|Cette ville est animée.|Un adjectif en な perd な devant です : にぎやか です.
-a|たなかさんは（　）ひとです。|きれいな|きれい,きれいい,きれいの|Mme Tanaka est une belle personne.|きれい finit par い, mais c'est un adjectif en な : きれいな ひと.
-a|この りんごは やすくて（　）です。|おいしい|おいしいな,おいしく,おいしくて|Ces pommes sont bon marché et bonnes.|〜くて relie deux adjectifs en い : やすい → やすくて おいしい.
-te|ここに なまえを（　）ください。|かいて|かきて,かく,かいた|Écrivez votre nom ici, s'il vous plaît.|〜て ください = demande polie. かく → かいて.
-te|いま あめが（　）います。|ふって|ふりて,ふる,ふった|Il pleut en ce moment.|〜て います = action en cours. ふる → ふって.
-te|すみません、ちょっと（　）ください。|まって|まちて,まつ,まった|Excusez-moi, attendez un peu, s'il vous plaît.|まつ → まって (les verbes en つ, る, う font って).
-te|あさ ごはんを（　）、がっこうへ いきます。|たべて|たべます,たべる,たべた|Le matin, je mange puis je vais à l'école.|La forme en -て relie des actions dans l'ordre : « je mange, puis je vais… ».
-te|ここで たばこを すわ（　）ください。|ないで|て,ない,ます|Ne fumez pas ici, s'il vous plaît.|〜ないで ください = « ne … pas, s'il vous plaît ».
-te|しゃしんを（　）も いいですか。|とって|とりて,とる,とった|Je peux prendre une photo ?|〜ても いいですか = demander la permission. とる → とって.
-te|わたしは とうきょうに（　）います。|すんで|すみて,すむ,すんだ|J'habite à Tokyo.|すんで います = habiter (un état qui dure). すむ → すんで.
-w|なつやすみに にほんへ（　）です。|いきたい|いきましょう,いきませんか,いって|Je veux aller au Japon pendant les vacances d'été.|〜たい です = vouloir faire quelque chose.
-w|A：いっしょに ひるごはんを たべ（　）。 B：ええ、たべましょう。|ませんか|ました,ません,たくない|On déjeune ensemble ? — Oui, mangeons ensemble.|〜ませんか = invitation polie (« et si on… ? »).
-w|つかれましたね。すこし（　）。|やすみましょう|やすみません,やすみたくない,やすみませんでした|On est fatigués, hein. Reposons-nous un peu.|〜ましょう = proposer de faire quelque chose ensemble : « faisons… ».
-w|なにが（　）ですか。|のみたい|のみましょう,のみませんか,のんで|Qu'est-ce que tu veux boire ?|〜たい です = vouloir. Ici : « qu'est-ce que tu veux boire ? ».
-w|わたしは みず（　）のみたいです。|が|で,に,へ|Je veux boire de l'eau.|Avec 〜たい, l'objet peut prendre が (を est aussi possible).
-w|えきまで いっしょに（　）。|いきましょう|いくましょう,いきたいでした,いきますでした|Allons ensemble jusqu'à la gare.|-ましょう se forme sur le radical en -ます : いきます → いきましょう.
-e|こうえんに こどもが（　）。|います|あります,です,でした|Il y a des enfants au parc.|います pour les êtres vivants (personnes, animaux).
-e|つくえの うえに ほんが（　）。|あります|います,です,でした|Il y a un livre sur le bureau.|あります pour les choses et les plantes.
-e|にわに いぬが（　）。|います|あります,です,します|Il y a un chien dans le jardin.|Un chien est vivant : います.
-e|きょうは じかんが（　）。|ありません|いません,ではありません,ないでした|Je n'ai pas le temps aujourd'hui.|Négation de あります : ありません. Le temps est une chose : pas いません.
-e|きょうしつに だれ（　）いません。|も|が,を,は|Il n'y a personne dans la salle.|だれも + négation = « personne ». なにも = « rien ».
-e|れいぞうこに なに（　）ありますか。|が|も,を,は|Qu'y a-t-il dans le frigo ?|Question sur ce qui existe : なにが ありますか. なにも ne s'emploie qu'avec une négation.
-d|（　）ほんは だれのですか。|この|これ,ここ,こう|À qui est ce livre ?|この + nom (この ほん). これ s'emploie seul : これは…
-d|すみません、トイレは（　）ですか。|どこ|どれ,どの,だれ|Excusez-moi, où sont les toilettes ?|どこ = où. どれ = lequel, だれ = qui.
-d|A：これは あなたの かさですか。 B：はい、（　）は わたしの かさです。|それ|どれ,あの,そこ|C'est ton parapluie ? — Oui, c'est mon parapluie.|Le parapluie est près de A, donc B dit それ (près de l'interlocuteur).
-d|あの ひとは（　）ですか。|だれ|なに,どれ,どの|Qui est cette personne-là ?|だれ = qui (pour une personne). なに = quoi.
-d|（　）ペンを かいますか。|どの|どれ,どこ,だれ|Quel stylo achètes-tu ?|どの + nom (どの ペン). どれ s'emploie seul : どれを かいますか.
-d|えきは（　）に ありますか。|どこ|どれ,どの,なに|Où est la gare ?|どこに ありますか = où se trouve… ?
-p1|これ（　）わたしの ほんです。|は|を,に,で|C'est mon livre.|は annonce de quoi on parle : « ceci, c'est mon livre ».
-p1|あなた（　）なんさいですか。|は|を,に,で|Tu as quel âge ?|は marque le thème : « toi, quel âge as-tu ? ».
-p1|あめ（　）ふって います。|が|を,に,へ|Il pleut.|Pour décrire ce qui se passe (la pluie tombe), le sujet prend が.
-p1|どれ（　）あなたの かさですか。|が|は,を,に|Lequel est ton parapluie ?|Un mot interrogatif sujet (どれ, だれ, なに) prend が, jamais は.
-p1|てがみ（　）かきました。|を|に,が,へ|J'ai écrit une lettre.|Ce que l'on écrit est l'objet du verbe : を.
-p1|まいばん テレビ（　）みます。|を|に,が,へ|Je regarde la télé tous les soirs.|Ce que l'on regarde est l'objet du verbe : を.
-p1|わたしは にほんご（　）わかります。|が|を,で,に|Je comprends le japonais.|わかります prend が pour ce que l'on comprend, pas を.
-p1|たなかさん（　）えが じょうずです。|は|を,に,で|M. Tanaka est doué en dessin.|Structure A は B が じょうず : « A, il est doué en B ».
-p1|やまださんは うた（　）じょうずです。|が|を,に,で|Mme Yamada chante bien.|じょうず prend が pour ce que l'on fait bien.
-p1|ドア（　）あけて ください。|を|が,に,で|Ouvrez la porte, s'il vous plaît.|Ce que l'on ouvre est l'objet du verbe : を.
-p2|にちようびに こうえん（　）あそびました。|で|に,を,へ|Dimanche, j'ai joué au parc.|Le lieu où l'on fait une action prend で.
-p2|８じ（　）がっこうへ いきます。|に|で,を,が|Je vais à l'école à 8 h.|Une heure précise prend に.
-p2|はし（　）ごはんを たべます。|で|に,を,が|Je mange avec des baguettes.|L'outil utilisé prend で.
-p2|らいねん にほん（　）いきたいです。|へ|で,を,が|L'an prochain, je veux aller au Japon.|へ indique la direction. に serait aussi correct.
-p2|うち（　）かえります。|へ|で,を,が|Je rentre à la maison.|La direction où l'on rentre : へ (ou に).
-p2|ともだち（　）でんわします。|に|で,を,や|J'appelle un ami.|La personne à qui l'on téléphone prend に.
-p2|にわ（　）いぬが います。|に|で,を,へ|Il y a un chien dans le jardin.|Avec います / あります, le lieu prend に.
-p2|この ペン（　）なまえを かいて ください。|で|を,が,へ|Écrivez votre nom avec ce stylo.|L'outil (le stylo) prend で.
-p2|レストラン（　）ばんごはんを たべました。|で|に,を,が|J'ai dîné au restaurant.|Le lieu d'une action (dîner) prend で.
-p3|コーヒー（　）こうちゃ、どちらが いいですか。|と|を,で,に|Café ou thé, lequel préférez-vous ?|A と B、どちらが… = on compare deux choses.
-p3|これは にほんご（　）ほんです。|の|が,を,で|C'est un livre de japonais.|の relie deux noms : « un livre de japonais ».
-p3|きのうは だれ（　）きませんでした。|も|が,を,の|Personne n'est venu hier.|だれも + négation = « personne ».
-p3|わたし（　）にほんごの せんせいは やさしいです。|の|が,を,で|Mon professeur de japonais est gentil.|の relie わたし et せんせい : « le professeur de moi ».
-p3|あした、やまださん（　）えいがを みます。|と|を,で,や|Demain, je vois un film avec M. Yamada.|と après une personne = « avec ».
-p3|かばんの なかに ノート（　）ペンや けしゴムが あります。|や|を,で,に|Dans le sac, il y a des cahiers, des stylos, des gommes, etc.|や énumère quelques exemples parmi d'autres.
-p3|あには がくせいです。いもうと（　）がくせいです。|も|を,に,で|Mon grand frère est étudiant. Ma petite sœur aussi.|も = « aussi », à la place de は.
-p3|これは ペンです（　）、えんぴつですか。|か|を,に,で|C'est un stylo ou un crayon ?|Question à choix : …ですか、…ですか.
-p3|あした（　）あさって、ひまですか。|か|を,で,が|Tu es libre demain ou après-demain ?|か entre deux noms = « ou ».
-p4|がっこうは なんじ（　）ですか。|から|を,に,と|L'école commence à quelle heure ?|から = « à partir de » : à partir de quelle heure.
-p4|この みせは よる ９じ（　）です。|まで|を,に,へ|Ce magasin est ouvert jusqu'à 21 h.|まで = « jusqu'à ».
-p4|マリーさんは フランス（　）きました。|から|を,で,と|Marie vient de France.|から indique le point de départ : « de France ».
-p4|おなかが すきました（　）、なにか たべましょう。|から|まで,より,を|J'ai faim, alors mangeons quelque chose.|から après une phrase = « parce que ».
-p4|きょうは きのう（　）さむいです。|より|から,まで,で|Aujourd'hui, il fait plus froid qu'hier.|より = « que » dans une comparaison.
-p4|A：やまと うみと どちら（　）すきですか。 B：うみの ほうが すきです。|が|を,は,に|Tu préfères la montagne ou la mer ? — Je préfère la mer.|どちら est un mot interrogatif sujet : il prend が.
-p4|バス（　）でんしゃの ほうが はやいです。|より|から,まで,で|Le train est plus rapide que le bus.|A より B の ほうが… = « B plus que A ».
-p4|９じ（　）５じまで はたらきます。|から|まで,に,で|Je travaille de 9 h à 17 h.|から… まで = « de… à… ».
-p4|えき（　）あるいて １０ぷんです。|から|を,が,に|C'est à 10 minutes à pied de la gare.|から indique le point de départ.
-v|けさ ７じに（　）。|おきました|おきます,おきません,おきましょう|Ce matin, je me suis levé à 7 h.|けさ (ce matin) demande le passé : -ました.
-v|らいしゅう ともだちと えいがを（　）。|みます|みました,みませんでした,みて|La semaine prochaine, je vois un film avec un ami.|Le futur s'exprime avec le présent en -ます.
-v|きのうは どこへも（　）。|いきませんでした|いきません,いきました,いきます|Hier, je ne suis allé nulle part.|どこへも + négation ; きのう → passé négatif -ませんでした.
-v|わたしは まいにち にほんごを（　）。|べんきょうします|べんきょうしました,べんきょうしませんでした,べんきょうして|J'étudie le japonais tous les jours.|まいにち = habitude → présent en -ます.
-v|おととい デパートで くつを（　）。|かいました|かいます,かいません,かいましょう|Avant-hier, j'ai acheté des chaussures au grand magasin.|おととい (avant-hier) demande le passé.
-v|A：あした パーティーに きますか。 B：いいえ、（　）。|きません|きませんでした,きました,きます|Tu viens à la fête demain ? — Non, je ne viens pas.|La question porte sur demain : réponse au présent négatif -ません.
-v|わたしは コーヒーを ぜんぜん（　）。|のみません|のみます,のみました,のみましょう|Je ne bois pas du tout de café.|ぜんぜん (pas du tout) s'emploie avec une négation.
-v|せんげつ きょうとへ（　）。|いきました|いきます,いきません,いって|Le mois dernier, je suis allé à Kyoto.|せんげつ (le mois dernier) demande le passé.
-v|まいあさ シャワーを（　）。|あびます|あびました,あびませんでした,あびて|Je prends une douche tous les matins.|まいあさ = habitude → présent en -ます.
-v|ゆうべ よく（　）か。|ねました|ねます,ねません,ねて|Tu as bien dormi cette nuit ?|ゆうべ (hier soir, cette nuit) demande le passé.
-a|きのうの テストは（　）です。|やさしかった|やさしい,やさしだった,やさしくて|Le test d'hier était facile.|Passé d'un adjectif en い : やさしい → やさしかった です.
-a|この こうえんは あまり（　）。|しずかじゃありません|しずかです,しずかでした,しずかくないです|Ce parc n'est pas très calme.|Négatif d'un adjectif en な : じゃありません (pas くない).
-a|きのうは（　）でした。|ひま|ひまな,ひまかった,ひまい|Hier, j'étais libre.|Passé d'un adjectif en な : ひま でした.
-a|この へやは ひろくて（　）です。|あかるい|あかるいな,あかるく,あかるくて|Cette pièce est spacieuse et lumineuse.|ひろい → ひろくて relie deux adjectifs en い.
-a|この まちは しずかで（　）です。|きれい|きれいな,きれいい,きれいで|Cette ville est calme et belle.|しずか → しずかで relie à la suite ; きれい garde sa forme devant です.
-a|きのうの えいがは（　）。|おもしろくなかったです|おもしろいでした,おもしろくないでした,おもしろかったでした|Le film d'hier n'était pas intéressant.|Passé négatif d'un adjectif en い : くなかった です.
-a|（　）くるまですね。|あたらしい|あたらしいな,あたらしく,あたらしの|Quelle voiture neuve !|Adjectif en い devant un nom : tel quel, sans な.
-a|この ケーキは とても（　）。|おいしいです|おいしいだ,おいしくです,おいしいでした|Ce gâteau est très bon.|Présent poli d'un adjectif en い : おいしい です.
-a|わたしは さかなが（　）です。|きらい|きらいな,きらくない,きらいだ|Je n'aime pas le poisson.|きらい est un adjectif en な : きらい です (sans な devant です).
-te|すみません、もう いちど（　）ください。|いって|いいて,いう,いった|Pardon, répétez, s'il vous plaît.|いう → いって (う → って).
-te|まどを（　）ください。|あけて|あけって,あける,あけた|Ouvrez la fenêtre, s'il vous plaît.|あける (type たべる) → あけて.
-te|いま ごはんを（　）います。|たべて|たべって,たべる,たべた|Je suis en train de manger.|〜て います = action en cours. たべる → たべて.
-te|あねは ぎんこうで（　）います。|はたらいて|はたらきて,はたらく,はたらいた|Ma grande sœur travaille dans une banque.|はたらく → はたらいて (く → いて).
-te|ここに（　）も いいですか。|すわって|すわりて,すわる,すわった|Je peux m'asseoir ici ?|〜ても いいですか = demander la permission. すわる → すわって.
-te|おふろに（　）、ねます。|はいって|はいりて,はいる,はいった|Je prends mon bain, puis je me couche.|はいる → はいって, pour enchaîner deux actions.
-te|ここで およが（　）ください。|ないで|て,ない,ます|Ne nagez pas ici, s'il vous plaît.|〜ないで ください = interdiction polie.
-te|てがみを（　）から、ねます。|かいて|かきて,かく,かいた|J'écris une lettre, puis je me couche.|〜てから = « après avoir… ». かく → かいて.
-te|でんきを（　）ください。|けして|けすて,けす,けした|Éteignez la lumière, s'il vous plaît.|けす → けして (す → して).
-te|みちが わかりません。ちょっと（　）ください。|おしえて|おしえって,おしえる,おしえた|Je ne connais pas le chemin. Vous pouvez m'indiquer ?|おしえる (type たべる) → おしえて.
-w|あたらしい くつが（　）です。|かいたい|かいましょう,かいませんか,かって|Je veux acheter de nouvelles chaussures.|〜たい です = vouloir. かいます → かいたい です.
-w|A：にもつが おもいです。 B：わたしが（　）か。|もちましょう|もちたい,もって,もちたくない|Les bagages sont lourds. — Je les porte pour vous ?|〜ましょうか = proposer son aide.
-w|こんど いっしょに テニスを し（　）。|ませんか|ました,たくて,まして|La prochaine fois, on joue au tennis ensemble ?|〜ませんか = invitation polie.
-w|わたしは あまり べんきょうし（　）です。|たくない|たい,ましょう,ません|Je n'ai pas très envie d'étudier.|あまり + négation : 〜たくない です.
-w|なつやすみに なにを し（　）ですか。|たい|ましょう,ません,て|Que veux-tu faire pendant les vacances d'été ?|〜たい です = vouloir faire.
-w|A：ひるごはんを たべましょうか。 B：ええ、（　）。|たべましょう|たべたいでした,たべませんか,たべて|On déjeune ? — Oui, mangeons.|On accepte une proposition avec 〜ましょう.
-w|きょうは さむいですから、どこへも いき（　）です。|たくない|たい,ましょう,ません|Il fait froid, donc je ne veux aller nulle part aujourd'hui.|どこへも + négation : 〜たくない です.
-w|かぜを ひきました。きょうは はやく ね（　）です。|たい|ましょう,ませんか,て|J'ai attrapé un rhume. Aujourd'hui, je veux me coucher tôt.|〜たい です = vouloir faire.
-w|あついですね。なにか つめたい ものを のみ（　）。|ましょう|たいでした,て,る|Il fait chaud. Buvons quelque chose de frais.|〜ましょう = proposer de faire ensemble.
-e|へやに だれか（　）か。|います|あります,です,します|Il y a quelqu'un dans la pièce ?|Une personne : います.
-e|わたしは きょうだいが ３にん（　）。|います|あります,です,でした|J'ai trois frères et sœurs.|Pour des personnes : います.
-e|あした テストが（　）。|あります|います,です,しました|Demain, il y a un examen.|Un événement (examen, fête) : あります.
-e|いけに さかなが（　）。|います|あります,です,でした|Il y a des poissons dans l'étang.|Les poissons sont vivants : います.
-e|つくえの うえに なにも（　）。|ありません|あります,いません,います|Il n'y a rien sur le bureau.|なにも + négation ; pour des choses : ありません.
-e|ぎんこうは えきの まえ（　）あります。|に|で,を,が|La banque est devant la gare.|Le lieu où se trouve quelque chose prend に.
-e|れいぞうこに ぎゅうにゅうが（　）。|あります|います,です,いました|Il y a du lait dans le frigo.|Une chose : あります.
-e|わたしの うちには ねこが（　）。|います|あります,です,しています|J'ai un chat (il y a un chat chez moi).|Un animal : います.
-e|きのう こうえんで おまつりが（　）。|ありました|いました,でした,あります|Hier, il y avait une fête au parc.|Un événement passé : ありました.
-e|いま じかんが（　）か。|あります|います,です,しました|Tu as le temps maintenant ?|« Avoir du temps » : じかんが あります.
-d|すみません、（　）は いくらですか。|それ|その,どの,こう|Excusez-moi, combien coûte ça ?|それ s'emploie seul ; その doit être suivi d'un nom.
-d|（　）ひとは だれですか。|あの|あれ,あそこ,どこ|Qui est cette personne-là ?|あの + nom (あの ひと).
-d|A：ぎんこうは どこですか。 B：（　）です。|あそこ|あの,どの,どれ|Où est la banque ? — Là-bas.|Pour un lieu : ここ / そこ / あそこ.
-d|この あかい かさと あおい かさと、（　）が いいですか。|どちら|どの,どこ,だれ|Entre le parapluie rouge et le bleu, lequel préfères-tu ?|Pour choisir entre deux : どちら.
-d|A：（　）かばんが あなたのですか。 B：その くろい かばんです。|どの|どれ,どこ,どう|Quel sac est le tien ? — Ce sac noir.|どの + nom (どの かばん).
-d|この ノートは（　）ですか。|だれの|だれ,どれ,どの|À qui est ce cahier ?|だれの = à qui.
-d|A：あれは なんですか。 B：（　）は ゆうびんきょくです。|あれ|あの,どれ,どの|Qu'est-ce que c'est, là-bas ? — C'est la poste.|On reprend la même chose lointaine : あれ.
-d|（　）へ いきますか。|どこ|どれ,どの,だれ|Où vas-tu ?|どこ = où.`;
+const GRAM_SRC=`p1|わたし（　）がくせいです。|は|を,に,で|Je suis étudiant.|は marque le thème de la phrase : « moi, je suis étudiant ». を marque l'objet d'un verbe, impossible ici.|は
+p1|まいあさ コーヒー（　）のみます。|を|に,で,へ|Je bois du café tous les matins.|を marque l'objet de l'action : ce que l'on boit, mange, lit…|を
+p1|あそこに ねこ（　）います。|が|を,で,へ|Il y a un chat là-bas.|Avec います / あります, ce qui existe est marqué par が.|が
+p1|わたしは いぬ（　）すきです。|が|を,で,へ|J'aime les chiens.|すき (aimer) prend が pour la chose aimée, pas を. Même chose avec きらい, じょうず, わかります.|が
+p1|だれ（　）きましたか。|が|は,を,で|Qui est venu ?|Un mot interrogatif sujet (だれ, なに, どれ) prend toujours が, jamais は.|が
+p1|にほんご（　）べんきょうします。|を|に,が,へ|J'étudie le japonais.|Ce que l'on étudie est l'objet du verbe : を.|を
+p1|あには せ（　）たかいです。|が|を,に,で|Mon grand frère est grand.|Structure A は B が + adjectif : « quant à A, son B est… » (ici : sa taille est haute).|が
+p1|これ（　）わたしの ほんです。|は|を,に,で|C'est mon livre.|は annonce de quoi on parle : « ceci, c'est mon livre ».|は
+p1|あなた（　）なんさいですか。|は|を,に,で|Tu as quel âge ?|は marque le thème : « toi, quel âge as-tu ? ».|は
+p1|あめ（　）ふって います。|が|を,に,へ|Il pleut.|Pour décrire ce qui se passe (la pluie tombe), le sujet prend が.|が
+p1|どれ（　）あなたの かさですか。|が|は,を,に|Lequel est ton parapluie ?|Un mot interrogatif sujet (どれ, だれ, なに) prend が, jamais は.|が
+p1|てがみ（　）かきました。|を|に,が,へ|J'ai écrit une lettre.|Ce que l'on écrit est l'objet du verbe : を.|を
+p1|まいばん テレビ（　）みます。|を|に,が,へ|Je regarde la télé tous les soirs.|Ce que l'on regarde est l'objet du verbe : を.|を
+p1|わたしは にほんご（　）わかります。|が|を,で,に|Je comprends le japonais.|わかります prend が pour ce que l'on comprend, pas を.|が
+p1|たなかさん（　）えが じょうずです。|は|を,に,で|M. Tanaka est doué en dessin.|Structure A は B が じょうず : « A, il est doué en B ».|は
+p1|やまださんは うた（　）じょうずです。|が|を,に,で|Mme Yamada chante bien.|じょうず prend が pour ce que l'on fait bien.|が
+p1|ドア（　）あけて ください。|を|が,に,で|Ouvrez la porte, s'il vous plaît.|Ce que l'on ouvre est l'objet du verbe : を.|を
+p1|これ（　）ほんです。|は|を,に,で|C'est un livre.|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|たなかさん（　）せんせいです。|は|を,に,へ|M. Tanaka est professeur.|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|きょう（　）にちようびです。|は|を,で,へ|Aujourd'hui, c'est dimanche.|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|わたしの なまえ（　）マリーです。|は|を,に,で|Je m'appelle Marie.|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|あの ひと（　）だれですか。|は|を,に,へ|Qui est cette personne ?|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|すみません、えき（　）どこですか。|は|を,に,へ|Excusez-moi, où est la gare ?|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|この りんご（　）いくらですか。|は|を,で,へ|Combien coûte cette pomme ?|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|にほんご（　）むずかしいですか。|は|を,で,へ|Le japonais, c'est difficile ?|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|あした（　）やすみです。|は|を,で,へ|Demain, c'est un jour de repos.|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|ちちは いしゃです。はは（　）きょうしです。|は|を,で,へ|Mon père est médecin. Ma mère est enseignante.|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|わたし（　）フランスじんです。|は|を,で,へ|Je suis Français.|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|この かばん（　）たかいです。|は|を,で,へ|Ce sac est cher.|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|がっこう（　）９じからです。|は|を,で,へ|L'école commence à 9 h.|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|その ペン（　）わたしのです。|は|を,で,へ|Ce stylo est à moi.|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|いま（　）なんじですか。|は|を,で,へ|Quelle heure est-il maintenant ?|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|ここ（　）としょかんです。|は|を,へ,と|Ici, c'est la bibliothèque.|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|たんじょうび（　）いつですか。|は|を,で,へ|C'est quand, ton anniversaire ?|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|おてあらい（　）あそこです。|は|を,で,へ|Les toilettes sont là-bas.|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|わたしの へや（　）ちいさいです。|は|を,で,へ|Ma chambre est petite.|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|なつやすみ（　）いつからですか。|は|を,で,へ|Les vacances d'été commencent quand ?|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|リーさん（　）ちゅうごくじんですか。|は|を,で,へ|M. Li est chinois ?|は (prononcé « wa ») annonce le thème de la phrase : « quant à …, c'est … ».|は
+p1|つくえの したに ねこ（　）います。|が|を,で,へ|Il y a un chat sous le bureau.|Avec あります / います, ce qui existe est marqué par が.|が
+p1|はこの なかに なに（　）ありますか。|が|は,を,で|Qu'est-ce qu'il y a dans la boîte ?|Un mot interrogatif sujet (だれ, なに, どれ, どこ) prend toujours が, jamais は.|が
+p1|だれ（　）この ケーキを つくりましたか。|が|は,を,で|Qui a fait ce gâteau ?|Un mot interrogatif sujet (だれ, なに, どれ, どこ) prend toujours が, jamais は.|が
+p1|わたしは すし（　）すきです。|が|を,で,へ|J'aime les sushis.|すき, きらい, じょうず, へた, わかります prennent が pour la chose concernée, pas を.|が
+p1|あには テニス（　）じょうずです。|が|を,で,へ|Mon grand frère est doué au tennis.|すき, きらい, じょうず, へた, わかります prennent が pour la chose concernée, pas を.|が
+p1|わたしは やさい（　）きらいです。|が|を,で,へ|Je n'aime pas les légumes.|すき, きらい, じょうず, へた, わかります prennent が pour la chose concernée, pas を.|が
+p1|マリーさんは にほんご（　）わかります。|が|を,で,へ|Marie comprend le japonais.|すき, きらい, じょうず, へた, わかります prennent が pour la chose concernée, pas を.|が
+p1|きょうは あたま（　）いたいです。|が|を,で,へ|Aujourd'hui, j'ai mal à la tête.|Structure A は B が + adjectif : « chez A, le B est… ».|が
+p1|この へやは まど（　）おおきいです。|が|を,で,へ|Cette pièce a de grandes fenêtres.|Structure A は B が + adjectif : « chez A, le B est… ».|が
+p1|そとで あめ（　）ふって います。|が|を,で,へ|Dehors, il pleut.|Pour décrire ce qui se passe sous nos yeux (pluie, arrivée…), le sujet prend が.|が
+p1|あ、バス（　）きました。|が|を,で,へ|Ah, le bus arrive.|Pour décrire ce qui se passe sous nos yeux (pluie, arrivée…), le sujet prend が.|が
+p1|にわに はな（　）たくさん あります。|が|を,で,へ|Il y a beaucoup de fleurs dans le jardin.|Avec あります / います, ce qui existe est marqué par が.|が
+p1|いもうとは うた（　）へたです。|が|を,で,へ|Ma petite sœur chante mal.|すき, きらい, じょうず, へた, わかります prennent が pour la chose concernée, pas を.|が
+p1|どこ（　）いたいですか。|が|は,を,で|Où avez-vous mal ?|Un mot interrogatif sujet (だれ, なに, どれ, どこ) prend toujours が, jamais は.|が
+p1|ぞうは はな（　）ながいです。|が|を,で,へ|L'éléphant a une longue trompe.|Structure A は B が + adjectif : « chez A, le B est… ».|が
+p1|なに（　）いちばん すきですか。|が|は,を,で|Qu'est-ce que tu aimes le plus ?|Un mot interrogatif sujet (だれ, なに, どれ, どこ) prend toujours が, jamais は.|が
+p1|あさ しんぶん（　）よみます。|を|が,に,へ|Le matin, je lis le journal.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|きのう てがみ（　）かきました。|を|が,に,へ|Hier, j'ai écrit une lettre.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|パンや で パン（　）かいます。|を|が,に,へ|J'achète du pain à la boulangerie.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|ともだちに でんわ（　）かけます。|を|が,で,へ|Je téléphone à un ami.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|へやで おんがく（　）ききます。|を|が,に,へ|J'écoute de la musique dans ma chambre.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|きょうとで しゃしん（　）とりました。|を|が,に,へ|J'ai pris des photos à Kyoto.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|まど（　）あけて ください。|を|が,に,へ|Ouvrez la fenêtre, s'il vous plaît.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|あさ こうえん（　）さんぽします。|を|が,へ,と|Le matin, je me promène dans le parc.|を marque aussi le lieu que l'on parcourt ou traverse (さんぽします, わたります).|を
+p1|あの はし（　）わたって ください。|を|が,に,へ|Traversez ce pont, s'il vous plaît.|を marque aussi le lieu que l'on parcourt ou traverse (さんぽします, わたります).|を
+p1|げんかんで くつ（　）ぬぎます。|を|が,に,へ|J'enlève mes chaussures dans l'entrée.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|たべる まえに て（　）あらいます。|を|が,に,へ|Je me lave les mains avant de manger.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|いっしょに ごはん（　）たべましょう。|を|が,に,へ|Mangeons ensemble.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|おちゃ（　）のみませんか。|を|が,に,へ|Vous prenez un thé ?|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|あには ギター（　）ひきます。|を|が,に,へ|Mon grand frère joue de la guitare.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|まいあさ シャワー（　）あびます。|を|が,に,へ|Je prends une douche tous les matins.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|さむいですから、ドア（　）しめます。|を|が,に,へ|Il fait froid, je ferme la porte.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|すみません、ペン（　）かして ください。|を|が,に,へ|Excusez-moi, prêtez-moi un stylo, s'il vous plaît.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|あねは こどもに えいご（　）おしえて います。|を|が,に,へ|Ma grande sœur enseigne l'anglais aux enfants.|を marque l'objet de l'action : ce que l'on mange, lit, achète, regarde…|を
+p1|まいあさ ８じに うち（　）でます。|を|が,へ,と|Je quitte la maison à 8 h tous les matins.|を marque aussi le lieu que l'on quitte (でます, おります).|を
+p1|つぎの えきで でんしゃ（　）おります。|を|が,へ,と|Je descends du train à la prochaine gare.|を marque aussi le lieu que l'on quitte (でます, おります).|を
+p1|この みせは なに（　）おいしいですか。|が|は,を,で|Qu'est-ce qui est bon dans ce magasin ?|Un mot interrogatif sujet (だれ, なに, どれ, どこ) prend toujours が, jamais は.|が
+p2|まいにち ７じ（　）おきます。|に|で,を,が|Je me lève à 7 h tous les jours.|に indique un moment précis : une heure, un jour, un mois.|に
+p2|としょかん（　）ほんを よみます。|で|に,を,が|Je lis des livres à la bibliothèque.|で indique le lieu où se passe une action. に indique plutôt où l'on est ou où l'on va.|で
+p2|あした きょうと（　）いきます。|へ|で,を,が|Demain, je vais à Kyoto.|へ (prononcé « e ») indique la direction. に serait aussi correct avec いきます.|へ
+p2|つくえの うえ（　）ほんが あります。|に|で,を,へ|Il y a un livre sur le bureau.|Avec あります / います, le lieu où se trouve la chose prend に, pas で.|に
+p2|バス（　）がっこうへ いきます。|で|に,を,が|Je vais à l'école en bus.|で indique aussi le moyen : en bus, en japonais, avec des baguettes.|で
+p2|ともだち（　）てがみを かきます。|に|で,を,や|J'écris une lettre à un ami.|に indique la personne à qui l'on écrit, donne ou téléphone.|に
+p2|にほんご（　）はなして ください。|で|に,が,へ|Parlez en japonais, s'il vous plaît.|La langue utilisée est un moyen : で.|で
+p2|にちようびに こうえん（　）あそびました。|で|に,を,へ|Dimanche, j'ai joué au parc.|Le lieu où l'on fait une action prend で.|で
+p2|８じ（　）がっこうへ いきます。|に|で,を,が|Je vais à l'école à 8 h.|Une heure précise prend に.|に
+p2|はし（　）ごはんを たべます。|で|に,を,が|Je mange avec des baguettes.|L'outil utilisé prend で.|で
+p2|らいねん にほん（　）いきたいです。|へ|で,を,が|L'an prochain, je veux aller au Japon.|へ indique la direction. に serait aussi correct.|へ
+p2|うち（　）かえります。|へ|で,を,が|Je rentre à la maison.|La direction où l'on rentre : へ (ou に).|へ
+p2|ともだち（　）でんわします。|に|で,を,や|J'appelle un ami.|La personne à qui l'on téléphone prend に.|に
+p2|にわ（　）いぬが います。|に|で,を,へ|Il y a un chien dans le jardin.|Avec います / あります, le lieu prend に.|に
+p2|この ペン（　）なまえを かいて ください。|で|を,が,へ|Écrivez votre nom avec ce stylo.|L'outil (le stylo) prend で.|で
+p2|レストラン（　）ばんごはんを たべました。|で|に,を,が|J'ai dîné au restaurant.|Le lieu d'une action (dîner) prend で.|で
+p2|まいあさ ６じはん（　）おきます。|に|で,を,が|Je me lève à 6 h 30 tous les matins.|に indique un moment précis : une heure, un jour, un mois.|に
+p2|にちようび（　）デパートへ いきます。|に|で,を,が|Dimanche, je vais au grand magasin.|に indique un moment précis : une heure, un jour, un mois.|に
+p2|８がつ（　）にほんへ いきます。|に|で,を,が|En août, je vais au Japon.|に indique un moment précis : une heure, un jour, un mois.|に
+p2|３じ（　）えきで あいましょう。|に|で,を,が|Retrouvons-nous à la gare à 15 h.|に indique un moment précis : une heure, un jour, un mois.|に
+p2|れいぞうこ（　）ジュースが あります。|に|で,を,へ|Il y a du jus dans le frigo.|Avec あります / います / すんでいます, l'endroit où l'on est prend に, pas で.|に
+p2|あの きの した（　）ねこが います。|に|で,を,へ|Il y a un chat sous cet arbre.|Avec あります / います / すんでいます, l'endroit où l'on est prend に, pas で.|に
+p2|わたしは とうきょう（　）すんで います。|に|で,を,へ|J'habite à Tokyo.|Avec あります / います / すんでいます, l'endroit où l'on est prend に, pas で.|に
+p2|ははは いま だいどころ（　）います。|に|で,を,へ|Ma mère est dans la cuisine en ce moment.|Avec あります / います / すんでいます, l'endroit où l'on est prend に, pas で.|に
+p2|かばんの なか（　）ほんが あります。|に|で,を,へ|Il y a un livre dans le sac.|Avec あります / います / すんでいます, l'endroit où l'on est prend に, pas で.|に
+p2|いもうと（　）プレゼントを あげました。|に|で,を,が|J'ai offert un cadeau à ma petite sœur.|に indique la personne à qui l'on donne, écrit, téléphone ou pose une question.|に
+p2|せんせい（　）しつもんします。|に|で,を,が|Je pose une question au professeur.|に indique la personne à qui l'on donne, écrit, téléphone ou pose une question.|に
+p2|きのう ともだち（　）でんわを かけました。|に|で,を,が|Hier, j'ai téléphoné à un ami.|に indique la personne à qui l'on donne, écrit, téléphone ou pose une question.|に
+p2|えきで ともだち（　）あいます。|に|を,が,で|Je retrouve un ami à la gare.|あいます (rencontrer) et のります (monter dans) prennent に.|に
+p2|えきで でんしゃ（　）のります。|に|を,で,が|Je prends le train à la gare.|あいます (rencontrer) et のります (monter dans) prennent に.|に
+p2|バスで がっこう（　）いきます。|に|で,を,が|Je vais à l'école en bus.|に indique le point d'arrivée : où l'on va, où l'on entre, où l'on s'assoit.|に
+p2|まいばん おふろ（　）はいります。|に|で,を,が|Je prends un bain tous les soirs.|に indique le point d'arrivée : où l'on va, où l'on entre, où l'on s'assoit.|に
+p2|どうぞ、この いす（　）すわって ください。|に|で,を,が|Asseyez-vous sur cette chaise, je vous en prie.|に indique le point d'arrivée : où l'on va, où l'on entre, où l'on s'assoit.|に
+p2|いっしゅうかん（　）２かい プールへ いきます。|に|で,を,が|Je vais à la piscine deux fois par semaine.|に après une période = « par » : いっしゅうかんに ２かい (deux fois par semaine).|に
+p2|こんばん えいがを み（　）いきます。|に|で,を,と|Ce soir, je vais voir un film.|Radical du verbe + に + いきます = « aller faire quelque chose ».|に
+p2|レストラン（　）ばんごはんを たべます。|で|に,を,へ|Je dîne au restaurant.|で indique le lieu où se passe une action. に indique plutôt où l'on est ou où l'on va.|で
+p2|こうえん（　）テニスを します。|で|に,を,へ|Je joue au tennis au parc.|で indique le lieu où se passe une action. に indique plutôt où l'on est ou où l'on va.|で
+p2|デパート（　）くつを かいました。|で|に,を,へ|J'ai acheté des chaussures au grand magasin.|で indique le lieu où se passe une action. に indique plutôt où l'on est ou où l'on va.|で
+p2|まいばん うち（　）べんきょうします。|で|に,を,へ|J'étudie à la maison tous les soirs.|で indique le lieu où se passe une action. に indique plutôt où l'on est ou où l'on va.|で
+p2|あには ぎんこう（　）はたらいて います。|で|を,へ,が|Mon grand frère travaille dans une banque.|で indique le lieu où se passe une action. に indique plutôt où l'on est ou où l'on va.|で
+p2|ひこうき（　）おきなわへ いきます。|で|に,を,が|Je vais à Okinawa en avion.|で indique le moyen : un transport, un outil, une langue.|で
+p2|ペン（　）なまえを かいて ください。|で|に,を,が|Écrivez votre nom au stylo, s'il vous plaît.|で indique le moyen : un transport, un outil, une langue.|で
+p2|じてんしゃ（　）がっこうへ きます。|で|に,を,が|Je viens à l'école à vélo.|で indique le moyen : un transport, un outil, une langue.|で
+p2|えいご（　）てがみを かきました。|で|に,を,が|J'ai écrit une lettre en anglais.|で indique le moyen : un transport, un outil, une langue.|で
+p2|おそいですから、タクシー（　）かえりましょう。|で|に,を,が|Il est tard, rentrons en taxi.|で indique le moyen : un transport, un outil, une langue.|で
+p2|きのう ひとり（　）えいがを みました。|で|に,を,が|Hier, je suis allé voir un film seul.|で après un nombre ou ひとり / みんな : « à un », « tous ensemble », « pour tant ».|で
+p2|みんな（　）うたいましょう。|で|に,を,が|Chantons tous ensemble.|で après un nombre ou ひとり / みんな : « à un », « tous ensemble », « pour tant ».|で
+p2|りんごは ３つ（　）２００えんです。|で|に,を,が|Les pommes, c'est 200 yens les trois.|で après un nombre ou ひとり / みんな : « à un », « tous ensemble », « pour tant ».|で
+p2|えき（　）ともだちを まちます。|で|に,を,へ|J'attends un ami à la gare.|で indique le lieu où se passe une action. に indique plutôt où l'on est ou où l'on va.|で
+p2|なつは うみ（　）およぎます。|で|に,を,へ|L'été, je nage à la mer.|で indique le lieu où se passe une action. に indique plutôt où l'on est ou où l'on va.|で
+p2|きのう ははと でんわ（　）はなしました。|で|に,を,が|Hier, j'ai parlé à ma mère au téléphone.|で indique le moyen : un transport, un outil, une langue.|で
+p2|にほん（　）いちばん たかい やまは ふじさんです。|で|に,を,が|La plus haute montagne du Japon est le mont Fuji.|で délimite un ensemble : « le plus … de (au Japon, de la classe) ».|で
+p2|らいねん にほん（　）いきます。|へ|で,を,が|L'année prochaine, je vais au Japon.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|なつやすみに くに（　）かえります。|へ|で,を,が|Pendant les vacances d'été, je rentre dans mon pays.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|あした ともだちが うち（　）きます。|へ|で,を,が|Demain, un ami vient chez moi.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|しゅうまつは どこ（　）いきますか。|へ|で,を,が|Où vas-tu ce week-end ?|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|せんしゅう おおさか（　）いきました。|へ|で,を,が|La semaine dernière, je suis allé à Osaka.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|きのうは ７じに うち（　）かえりました。|へ|で,を,が|Hier, je suis rentré à la maison à 19 h.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|どうぞ、こちら（　）。|へ|で,を,が|Par ici, je vous en prie.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|らいげつ アメリカ（　）いきます。|へ|で,を,が|Le mois prochain, je vais aux États-Unis.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|ははと デパート（　）いきました。|へ|で,を,が|Je suis allé au grand magasin avec ma mère.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|にちようびに こうえん（　）いきませんか。|へ|で,を,が|Et si on allait au parc dimanche ?|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|まいにち がっこう（　）あるいて いきます。|へ|で,を,が|Je vais à l'école à pied tous les jours.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|すぐ びょういん（　）いって ください。|へ|で,を,が|Allez tout de suite à l'hôpital.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|ひこうきで ほっかいどう（　）いきます。|へ|で,を,が|Je vais à Hokkaido en avion.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|きょねん ともだちが フランス（　）きました。|へ|で,を,が|L'an dernier, un ami est venu en France.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|パーティーの あと、すぐ ホテル（　）かえりました。|へ|で,を,が|Après la fête, je suis tout de suite rentré à l'hôtel.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|まいあさ なんじに かいしゃ（　）いきますか。|へ|で,を,が|À quelle heure vas-tu au bureau le matin ?|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|せんしゅう ひとりで やま（　）いきました。|へ|で,を,が|La semaine dernière, je suis allé seul à la montagne.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|たなかさんは もう うち（　）かえりましたか。|へ|で,を,が|M. Tanaka est déjà rentré chez lui ?|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|ふゆやすみに おばあさんの うち（　）いきます。|へ|で,を,が|Pendant les vacances d'hiver, je vais chez ma grand-mère.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|あした うみ（　）いきたいです。|へ|で,を,が|Demain, je veux aller à la mer.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|まいとし なつに ハワイ（　）いきます。|へ|で,を,が|Chaque été, je vais à Hawaï.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|きのうは どこ（　）も いきませんでした。|へ|で,を,が|Hier, je ne suis allé nulle part.|へ (prononcé « e ») indique la direction, avec いきます / きます / かえります. に serait aussi correct ici.|へ
+p2|スーパー（　）やさいを かいます。|で|に,を,へ|J'achète des légumes au supermarché.|で indique le lieu où se passe une action. に indique plutôt où l'on est ou où l'on va.|で
+p3|ともだち（　）えいがを みました。|と|を,に,で|J'ai vu un film avec un ami.|と après une personne = « avec ».|と
+p3|たなかさんは がくせいです。わたし（　）がくせいです。|も|を,に,で|M. Tanaka est étudiant. Moi aussi, je suis étudiant.|も = « aussi ». Il prend la place de は ou de が.|も
+p3|これは わたし（　）かばんです。|の|が,を,に|C'est mon sac.|の relie deux noms : « le sac de moi », donc « mon sac ».|の
+p3|つくえの うえに ほん（　）ペンが あります。|や|を,で,に|Sur le bureau, il y a des livres, des stylos, etc.|や énumère quelques exemples (« entre autres »). と donnerait la liste complète.|や
+p3|これは なんです（　）。|か|を,に,で|Qu'est-ce que c'est ?|か à la fin de la phrase la transforme en question.|か
+p3|にほん（　）くるまは たかいです。|の|を,に,が|Les voitures japonaises sont chères.|の relie deux noms : « les voitures du Japon ».|の
+p3|ひとりで いきますか、ともだち（　）いきますか。|と|を,の,や|Tu y vas seul ou avec un ami ?|と = « avec » quelqu'un, comme dans ともだちと いきます.|と
+p3|コーヒー（　）こうちゃ、どちらが いいですか。|と|を,で,に|Café ou thé, lequel préférez-vous ?|A と B、どちらが… = on compare deux choses.|と
+p3|これは にほんご（　）ほんです。|の|が,を,で|C'est un livre de japonais.|の relie deux noms : « un livre de japonais ».|の
+p3|きのうは だれ（　）きませんでした。|も|が,を,の|Personne n'est venu hier.|だれも + négation = « personne ».|も
+p3|わたし（　）にほんごの せんせいは やさしいです。|の|が,を,で|Mon professeur de japonais est gentil.|の relie わたし et せんせい : « le professeur de moi ».|の
+p3|あした、やまださん（　）えいがを みます。|と|を,で,や|Demain, je vois un film avec M. Yamada.|と après une personne = « avec ».|と
+p3|かばんの なかに ノート（　）ペンや けしゴムが あります。|や|を,で,に|Dans le sac, il y a des cahiers, des stylos, des gommes, etc.|や énumère quelques exemples parmi d'autres.|や
+p3|あには がくせいです。いもうと（　）がくせいです。|も|を,に,で|Mon grand frère est étudiant. Ma petite sœur aussi.|も = « aussi », à la place de は.|も
+p3|これは ペンです（　）、えんぴつですか。|か|を,に,で|C'est un stylo ou un crayon ?|Question à choix : …ですか、…ですか.|か
+p3|あした（　）あさって、ひまですか。|か|を,で,が|Tu es libre demain ou après-demain ?|か entre deux noms = « ou ».|か
+p3|パン（　）ぎゅうにゅうを かいました。|と|を,に,で|J'ai acheté du pain et du lait.|と relie des noms : « A et B » (la liste est complète).|と
+p3|はは（　）いっしょに かいものに いきます。|と|を,に,で|Je vais faire les courses avec ma mère.|と après une personne = « avec ».|と
+p3|きのう せんせい（　）はなしました。|と|を,で,や|Hier, j'ai parlé avec le professeur.|と après une personne = « avec ».|と
+p3|いぬ（　）ねこと どちらが すきですか。|と|を,に,で|Tu préfères les chiens ou les chats ?|A と B と どちらが… : と sert à présenter les deux choses comparées.|と
+p3|ともだち（　）こうえんで あそびます。|と|を,に,や|Je joue au parc avec des amis.|と après une personne = « avec ».|と
+p3|なつやすみに かぞく（　）りょこうしました。|と|を,に,や|Pendant les vacances d'été, j'ai voyagé avec ma famille.|と après une personne = « avec ».|と
+p3|にほんご（　）えいごを べんきょうして います。|と|を,に,で|J'étudie le japonais et l'anglais.|と relie des noms : « A et B » (la liste est complète).|と
+p3|ナイフ（　）フォークで たべます。|と|を,に,が|Je mange avec un couteau et une fourchette.|と relie des noms : « A et B » (la liste est complète).|と
+p3|きのう だれ（　）いきましたか。|と|を,で,や|Avec qui y es-tu allé hier ?|と après une personne = « avec ».|と
+p3|あには ともだち（　）テニスを しました。|と|を,で,や|Mon grand frère a joué au tennis avec un ami.|と après une personne = « avec ».|と
+p3|コーヒー（　）ケーキを おねがいします。|と|を,に,で|Un café et un gâteau, s'il vous plaît.|と relie des noms : « A et B » (la liste est complète).|と
+p3|あには いしゃです。あね（　）いしゃです。|も|を,に,で|Mon grand frère est médecin. Ma grande sœur aussi est médecin.|も = « aussi ». Il prend la place de は, が ou を.|も
+p3|きのうは さむかったです。きょう（　）さむいです。|も|を,で,へ|Hier, il faisait froid. Aujourd'hui aussi, il fait froid.|も = « aussi ». Il prend la place de は, が ou を.|も
+p3|わたしは すしが すきです。てんぷら（　）すきです。|も|を,で,へ|J'aime les sushis. J'aime aussi les tempuras.|も = « aussi ». Il prend la place de は, が ou を.|も
+p3|へやに だれ（　）いません。|も|を,で,へ|Il n'y a personne dans la pièce.|Mot interrogatif + も + négation = « personne, rien, nulle part ».|も
+p3|けさは なに（　）たべませんでした。|も|で,へ,と|Ce matin, je n'ai rien mangé.|Mot interrogatif + も + négation = « personne, rien, nulle part ».|も
+p3|にちようびは どこへ（　）いきませんでした。|も|を,で,が|Dimanche, je ne suis allé nulle part.|Mot interrogatif + も + négation = « personne, rien, nulle part ».|も
+p3|ねこ（　）いぬも すきです。|も|を,で,へ|J'aime les chats et les chiens aussi.|A も B も = « A et B aussi » / « ni A ni B » avec un négatif.|も
+p3|りんごも みかん（　）かいました。|も|に,で,へ|J'ai acheté des pommes et aussi des mandarines.|A も B も = « A et B aussi » / « ni A ni B » avec un négatif.|も
+p3|A：わたしは がくせいです。 B：わたし（　）です。|も|を,に,で|Je suis étudiant. — Moi aussi.|も = « aussi ». Il prend la place de は, が ou を.|も
+p3|えいご（　）にほんごも はなします。|も|を,に,で|Je parle anglais et japonais.|A も B も = « A et B aussi » / « ni A ni B » avec un négatif.|も
+p3|ちちは コーヒー（　）おちゃも のみません。|も|を,に,で|Mon père ne boit ni café ni thé.|A も B も = « A et B aussi » / « ni A ni B » avec un négatif.|も
+p3|れいぞうこに なに（　）ありません。|も|を,で,へ|Il n'y a rien dans le frigo.|Mot interrogatif + も + négation = « personne, rien, nulle part ».|も
+p3|これは だれ（　）かさですか。|の|が,を,に|C'est le parapluie de qui ?|の relie deux noms : « le B de A ».|の
+p3|わたし（　）ちちは いしゃです。|の|が,を,に|Mon père est médecin.|の relie deux noms : « le B de A ».|の
+p3|にほんご（　）ほんを かいました。|の|が,を,に|J'ai acheté un livre de japonais.|の relie deux noms : « le B de A ».|の
+p3|つくえ（　）うえに ペンが あります。|の|が,を,で|Il y a un stylo sur le bureau.|の relie le lieu de référence et la position : つくえの うえ, えきの まえ.|の
+p3|がっこう（　）せんせいは やさしいです。|の|が,を,で|Les professeurs de l'école sont gentils.|の relie deux noms : « le B de A ».|の
+p3|あの あかい かばんは わたし（　）です。|の|が,を,に|Ce sac rouge est le mien.|の sans nom après = « le mien, le sien » : わたしの = à moi.|の
+p3|あねは とうきょう（　）だいがくで べんきょうして います。|の|が,を,に|Ma grande sœur étudie dans une université de Tokyo.|の relie deux noms : « le B de A ».|の
+p3|きょうは ともだち（　）うちへ いきます。|の|が,を,で|Aujourd'hui, je vais chez un ami.|の relie deux noms : « le B de A ».|の
+p3|えき（　）まえで まって います。|の|が,を,に|J'attends devant la gare.|の relie le lieu de référence et la position : つくえの うえ, えきの まえ.|の
+p3|それは なん（　）ほんですか。|の|が,を,に|C'est un livre sur quoi ?|の relie deux noms : « le B de A ».|の
+p3|これは フランス（　）ワインです。|の|が,を,に|C'est un vin français.|の relie deux noms : « le B de A ».|の
+p3|デパートで くつ（　）かばんを かいました。|や|を,に,で|Au grand magasin, j'ai acheté des chaussures, des sacs, etc.|や énumère quelques exemples (« entre autres »). と donnerait une liste complète.|や
+p3|へやに ベッド（　）つくえが あります。|や|を,で,へ|Dans la chambre, il y a un lit, un bureau, etc.|や énumère quelques exemples (« entre autres »). と donnerait une liste complète.|や
+p3|れいぞうこに たまご（　）ぎゅうにゅうなどが あります。|や|を,で,へ|Dans le frigo, il y a des œufs, du lait, etc.|や énumère quelques exemples (« entre autres »). と donnerait une liste complète.|や
+p3|こうえんに こども（　）いぬが います。|や|を,で,へ|Au parc, il y a des enfants, des chiens, etc.|や énumère quelques exemples (« entre autres »). と donnerait une liste complète.|や
+p3|あさごはんは パン（　）くだものを たべます。|や|を,に,で|Au petit-déjeuner, je mange du pain, des fruits, etc.|や énumère quelques exemples (« entre autres »). と donnerait une liste complète.|や
+p3|かばんに ほん（　）ノートが はいって います。|や|を,で,へ|Dans le sac, il y a des livres, des cahiers, etc.|や énumère quelques exemples (« entre autres »). と donnerait une liste complète.|や
+p3|すきな スポーツは テニス（　）サッカーです。|や|を,に,で|Les sports que j'aime, c'est le tennis, le foot, etc.|や énumère quelques exemples (« entre autres »). と donnerait une liste complète.|や
+p3|きょねん かんこく（　）ちゅうごくへ いきました。|や|を,が,で|L'an dernier, je suis allé en Corée, en Chine, etc.|や énumère quelques exemples (« entre autres »). と donnerait une liste complète.|や
+p3|なつやすみに きょうと（　）ならへ いきたいです。|や|を,が,で|Pendant les vacances, je veux aller à Kyoto, Nara, etc.|や énumère quelques exemples (« entre autres »). と donnerait une liste complète.|や
+p3|ひきだしに えんぴつ（　）けしゴムが あります。|や|を,で,へ|Dans le tiroir, il y a des crayons, des gommes, etc.|や énumère quelques exemples (« entre autres »). と donnerait une liste complète.|や
+p3|しゅうまつは そうじ（　）せんたくを します。|や|を,に,で|Le week-end, je fais le ménage, la lessive, etc.|や énumère quelques exemples (« entre autres »). と donnerait une liste complète.|や
+p3|スーパーで にく（　）さかなを かいます。|や|が,に,で|J'achète de la viande, du poisson, etc. au supermarché.|や énumère quelques exemples (« entre autres »). と donnerait une liste complète.|や
+p3|びょういんの まえに ぎんこう（　）ゆうびんきょくが あります。|や|を,で,へ|Devant l'hôpital, il y a une banque, une poste, etc.|や énumère quelques exemples (« entre autres »). と donnerait une liste complète.|や
+p3|あなたは だれです（　）。|か|を,に,で|Qui êtes-vous ?|か à la fin de la phrase la transforme en question.|か
+p3|いま なんじです（　）。|か|を,に,で|Quelle heure est-il ?|か à la fin de la phrase la transforme en question.|か
+p3|ゆうびんきょくは どこです（　）。|か|を,に,で|Où est la poste ?|か à la fin de la phrase la transforme en question.|か
+p3|コーヒー（　）こうちゃを のみますか。|か|を,に,で|Vous prenez du café ou du thé ?|A か B = « A ou B ».|か
+p3|あした（　）あさって、いきます。|か|を,が,へ|J'irai demain ou après-demain.|A か B = « A ou B ».|か
+p3|この ペンは いくらです（　）。|か|を,に,で|Combien coûte ce stylo ?|か à la fin de la phrase la transforme en question.|か
+p3|たんじょうびは いつです（　）。|か|を,に,で|C'est quand, ton anniversaire ?|か à la fin de la phrase la transforme en question.|か
+p3|どうして きのう きませんでした（　）。|か|を,に,で|Pourquoi n'es-tu pas venu hier ?|か à la fin de la phrase la transforme en question.|か
+p3|がっこうへ バス（　）でんしゃで いきます。|か|を,が,へ|Je vais à l'école en bus ou en train.|A か B = « A ou B ».|か
+p3|どの かばんが いいです（　）。|か|を,に,で|Quel sac est bien ?|か à la fin de la phrase la transforme en question.|か
+p3|おなまえは なんです（　）。|か|を,に,で|Comment vous appelez-vous ?|か à la fin de la phrase la transforme en question.|か
+p3|あの ひとは がくせいです（　）、せんせいですか。|か|を,に,で|Cette personne est étudiante ou professeur ?|A か B = « A ou B ».|か
+p4|がっこうは ９じ（　）３じまでです。|から|まで,に,で|L'école, c'est de 9 h à 15 h.|から = « à partir de », まで = « jusqu'à ». On les utilise souvent ensemble.|から
+p4|うちから えき（　）あるきます。|まで|から,が,の|Je marche de chez moi jusqu'à la gare.|まで marque le point d'arrivée : « jusqu'à ».|まで
+p4|でんしゃは バス（　）はやいです。|より|から,まで,で|Le train est plus rapide que le bus.|より = « que » dans une comparaison : A は B より + adjectif.|より
+p4|あたまが いたいです（　）、きょうは やすみます。|から|まで,より,を|J'ai mal à la tête, donc je me repose aujourd'hui.|から après une phrase = « parce que ». La cause vient avant から.|から
+p4|いぬと ねこと どちら（　）すきですか。|が|を,は,に|Tu préfères les chiens ou les chats ?|Dans « A と B と どちらが… », どちら est un mot interrogatif sujet : il prend が.|より
+p4|ねこ（　）いぬの ほうが すきです。|より|から,まで,で|Je préfère les chiens aux chats.|A より B の ほうが… = « B plutôt que A ».|より
+p4|がっこうは なんじ（　）ですか。|から|を,に,と|L'école commence à quelle heure ?|から = « à partir de » : à partir de quelle heure.|から
+p4|この みせは よる ９じ（　）です。|まで|を,に,へ|Ce magasin est ouvert jusqu'à 21 h.|まで = « jusqu'à ».|まで
+p4|マリーさんは フランス（　）きました。|から|を,で,と|Marie vient de France.|から indique le point de départ : « de France ».|から
+p4|おなかが すきました（　）、なにか たべましょう。|から|まで,より,を|J'ai faim, alors mangeons quelque chose.|から après une phrase = « parce que ».|から
+p4|きょうは きのう（　）さむいです。|より|から,まで,で|Aujourd'hui, il fait plus froid qu'hier.|より = « que » dans une comparaison.|より
+p4|A：やまと うみと どちら（　）すきですか。 B：うみの ほうが すきです。|が|を,は,に|Tu préfères la montagne ou la mer ? — Je préfère la mer.|どちら est un mot interrogatif sujet : il prend が.|より
+p4|バス（　）でんしゃの ほうが はやいです。|より|から,まで,で|Le train est plus rapide que le bus.|A より B の ほうが… = « B plus que A ».|より
+p4|９じ（　）５じまで はたらきます。|から|まで,に,で|Je travaille de 9 h à 17 h.|から… まで = « de… à… ».|から
+p4|えき（　）あるいて １０ぷんです。|から|を,が,に|C'est à 10 minutes à pied de la gare.|から indique le point de départ.|から
+p4|じゅぎょうは １０じ（　）はじまります。|から|まで,より,を|Le cours commence à partir de 10 h.|から = « à partir de » : un point de départ dans le temps ou l'espace.|から
+p4|なつやすみは ７がつ（　）です。|から|より,を,に|Les vacances d'été commencent en juillet.|から = « à partir de » : un point de départ dans le temps ou l'espace.|から
+p4|くに（　）てがみが きました。|から|を,で,が|Une lettre est arrivée de mon pays.|から indique la provenance : de qui ou d'où vient quelque chose.|から
+p4|とうきょう（　）おおさかまで しんかんせんで いきます。|から|まで,を,が|Je vais de Tokyo à Osaka en shinkansen.|から = « à partir de » : un point de départ dans le temps ou l'espace.|から
+p4|ともだち（　）プレゼントを もらいました。|から|まで,を,で|J'ai reçu un cadeau d'un ami.|から indique la provenance : de qui ou d'où vient quelque chose.|から
+p4|さむいです（　）、まどを しめて ください。|から|まで,より,を|Il fait froid, alors fermez la fenêtre, s'il vous plaît.|から après une phrase = « parce que ». La cause vient avant から.|から
+p4|じかんが ありません（　）、タクシーで いきましょう。|から|まで,より,を|On n'a pas le temps, alors allons-y en taxi.|から après une phrase = « parce que ». La cause vient avant から.|から
+p4|あめが ふって います（　）、うちに います。|から|まで,より,を|Il pleut, alors je reste à la maison.|から après une phrase = « parce que ». La cause vient avant から.|から
+p4|あした テストが あります（　）、こんばん べんきょうします。|から|まで,より,を|J'ai un examen demain, alors j'étudie ce soir.|から après une phrase = « parce que ». La cause vient avant から.|から
+p4|なんじ（　）なんじまで はたらきますか。|から|まで,より,を|Tu travailles de quelle heure à quelle heure ?|から = « à partir de » : un point de départ dans le temps ou l'espace.|から
+p4|うち（　）えきまで ２０ぷん かかります。|から|まで,より,を|Il faut 20 minutes de chez moi à la gare.|から = « à partir de » : un point de départ dans le temps ou l'espace.|から
+p4|どこ（　）きましたか。|から|を,が,と|D'où venez-vous ?|から indique la provenance : de qui ou d'où vient quelque chose.|から
+p4|げつようび（　）きんようびまで しごとです。|から|まで,より,を|Je travaille du lundi au vendredi.|から = « à partir de » : un point de départ dans le temps ou l'espace.|から
+p4|おいしいです（　）、もう ひとつ たべます。|から|まで,より,を|C'est bon, alors j'en mange encore un.|から après une phrase = « parce que ». La cause vient avant から.|から
+p4|あついです（　）、エアコンを つけましょう。|から|まで,より,を|Il fait chaud, allumons la clim.|から après une phrase = « parce que ». La cause vient avant から.|から
+p4|にほんごが すきです（　）、まいにち べんきょうします。|から|まで,より,を|J'aime le japonais, alors je l'étudie tous les jours.|から après une phrase = « parce que ». La cause vient avant から.|から
+p4|せんせい（　）ほんを かりました。|から|まで,を,で|J'ai emprunté un livre au professeur.|から indique la provenance : de qui ou d'où vient quelque chose.|から
+p4|まいにち ５じ（　）はたらきます。|まで|を,が,へ|Je travaille jusqu'à 17 h tous les jours.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|えき（　）あるいて いきます。|まで|の,が,と|Je vais à pied jusqu'à la gare.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|きのうは なんじ（　）べんきょうしましたか。|まで|を,が,へ|Hier, tu as étudié jusqu'à quelle heure ?|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|きんようび（　）やすみです。|まで|を,へ,と|Je suis en congé jusqu'à vendredi.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|デパートは よる ８じ（　）です。|まで|を,へ,と|Le grand magasin est ouvert jusqu'à 20 h.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|くうこう（　）タクシーで いきました。|まで|を,が,と|Je suis allé jusqu'à l'aéroport en taxi.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|９じから ５じ（　）しごとを します。|まで|を,が,へ|Je travaille de 9 h à 17 h.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|きょうは なんページ（　）よみましたか。|まで|を,が,へ|Tu as lu jusqu'à quelle page aujourd'hui ?|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|（タクシーで）どこ（　）いきますか。|まで|が,と,の|(En taxi) Jusqu'où allez-vous ?|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|なつやすみは ８がつ３１にち（　）です。|まで|を,へ,と|Les vacances d'été durent jusqu'au 31 août.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|うちから がっこう（　）じてんしゃで いきます。|まで|を,が,と|Je vais de chez moi à l'école à vélo.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|きのうは よる おそく（　）テレビを みました。|まで|を,が,へ|Hier, j'ai regardé la télé jusque tard le soir.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|ここから えき（　）なんぷん かかりますか。|まで|を,が,へ|Combien de minutes faut-il d'ici à la gare ?|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|らいしゅう（　）まって ください。|まで|を,が,へ|Attendez jusqu'à la semaine prochaine, s'il vous plaît.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|あめが やむ（　）ここで まちましょう。|まで|を,が,へ|Attendons ici jusqu'à ce que la pluie s'arrête.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|ゆうびんきょく（　）いっしょに いきましょう。|まで|を,が,と|Allons ensemble jusqu'à la poste.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|とうきょうから きょうと（　）しんかんせんで ２じかんです。|まで|を,が,へ|De Tokyo à Kyoto, c'est 2 h en shinkansen.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|５さい（　）フランスに すんで いました。|まで|を,が,へ|J'ai vécu en France jusqu'à 5 ans.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|きのうは あさ（　）ねて いました。|まで|を,が,へ|Hier, j'ai dormi jusqu'au matin.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|この でんしゃは きょうと（　）いきます。|まで|を,が,と|Ce train va jusqu'à Kyoto.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|さいご（　）よんで ください。|まで|を,が,へ|Lisez jusqu'à la fin, s'il vous plaît.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|６じ（　）がっこうに います。|まで|を,が,へ|Je reste à l'école jusqu'à 18 h.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|えきの まえ（　）きて ください。|まで|を,が,と|Venez jusque devant la gare, s'il vous plaît.|まで = « jusqu'à » : le point d'arrivée dans le temps ou l'espace.|まで
+p4|ふじさんは この やま（　）たかいです。|より|から,まで,で|Le mont Fuji est plus haut que cette montagne.|より = « que » dans une comparaison : A は B より + adjectif.|より
+p4|ひこうきは しんかんせん（　）はやいです。|より|から,まで,で|L'avion est plus rapide que le shinkansen.|より = « que » dans une comparaison : A は B より + adjectif.|より
+p4|わたしは あに（　）せが たかいです。|より|から,まで,で|Je suis plus grand que mon grand frère.|より = « que » dans une comparaison : A は B より + adjectif.|より
+p4|にく（　）さかなの ほうが すきです。|より|から,まで,で|Je préfère le poisson à la viande.|A より B の ほうが… = « B plutôt que A ».|より
+p4|バス（　）でんしゃの ほうが べんりです。|より|から,まで,で|Le train est plus pratique que le bus.|A より B の ほうが… = « B plutôt que A ».|より
+p4|この かばんは あの かばん（　）やすいです。|より|から,まで,で|Ce sac est moins cher que celui-là.|より = « que » dans une comparaison : A は B より + adjectif.|より
+p4|とうきょうは おおさか（　）おおきいです。|より|から,まで,で|Tokyo est plus grand qu'Osaka.|より = « que » dans une comparaison : A は B より + adjectif.|より
+p4|コーヒーと こうちゃと どちら（　）すきですか。|が|を,は,に|Tu préfères le café ou le thé ?|Dans « A と B と どちらが… », どちら est un mot interrogatif sujet : il prend が.|より
+p4|やまと うみと どちら（　）いいですか。|が|を,は,に|La montagne ou la mer, qu'est-ce qui est le mieux ?|Dans « A と B と どちらが… », どちら est un mot interrogatif sujet : il prend が.|より
+p4|でんしゃと バスと どちら（　）はやいですか。|が|を,は,に|Le train ou le bus, lequel est le plus rapide ?|Dans « A と B と どちらが… », どちら est un mot interrogatif sujet : il prend が.|より
+p4|りんごより みかんの ほう（　）すきです。|が|を,は,に|Je préfère les mandarines aux pommes.|A より B の ほうが… = « B plutôt que A ».|より
+p4|にほんご（　）えいごの ほうが やさしいです。|より|から,まで,で|L'anglais est plus facile que le japonais.|A より B の ほうが… = « B plutôt que A ».|より
+p4|わたしは ねこより いぬの（　）が すきです。|ほう|もの,こと,ところ|Je préfère les chiens aux chats.|A より B の ほうが… : ほう (« le côté ») désigne l'élément préféré.|より
+p4|てがみ（　）メールの ほうが はやいです。|より|から,まで,で|Un e-mail est plus rapide qu'une lettre.|A より B の ほうが… = « B plutôt que A ».|より
+p4|この へやは あの へや（　）ひろいです。|より|から,まで,で|Cette pièce est plus grande que celle-là.|より = « que » dans une comparaison : A は B より + adjectif.|より
+p4|あには わたし（　）３さい うえです。|より|から,まで,で|Mon grand frère a 3 ans de plus que moi.|より = « que » dans une comparaison : A は B より + adjectif.|より
+p4|けさは ゆうべ（　）すずしいです。|より|まで,で,を|Ce matin, il fait plus frais qu'hier soir.|より = « que » dans une comparaison : A は B より + adjectif.|より
+p4|A：ビールと ワインと どちらが いいですか。 B：ワインの ほう（　）いいです。|が|を,で,へ|La bière ou le vin ? — Plutôt le vin.|A より B の ほうが… = « B plutôt que A ».|より
+p4|この くつは たかいです（　）、かいません。|から|まで,より,を|Ces chaussures sont chères, alors je ne les achète pas.|から après une phrase = « parce que ». La cause vient avant から.|から
+p4|でんしゃは タクシー（　）やすいです。|より|から,まで,で|Le train est moins cher que le taxi.|より = « que » dans une comparaison : A は B より + adjectif.|より
+v|きのう えいがを（　）。|みました|みます,みません,みましょう|Hier, j'ai vu un film.|きのう (hier) demande le passé : -ます devient -ました.|ました
+v|あした がっこうへ（　）。|いきます|いきました,いきませんでした,いって|Demain, je vais à l'école.|Le présent en -ます sert aussi pour le futur.|ます
+v|きのうは なにも（　）。|たべませんでした|たべません,たべました,たべます|Hier, je n'ai rien mangé.|なにも + négation = « rien ». Avec きのう, il faut le passé négatif : -ませんでした.|ませんでした
+v|まいばん ９じに（　）。|ねます|ねました,ねませんでした,ねて|Je me couche à 21 h tous les soirs.|まいばん (chaque soir) = une habitude : présent en -ます.|ます
+v|せんしゅう ともだちに（　）。|あいました|あいます,あいましょう,あって|J'ai vu un ami la semaine dernière.|せんしゅう (la semaine dernière) demande le passé : -ました.|ました
+v|A：きのう テニスを しましたか。 B：いいえ、（　）。|しませんでした|しません,しました,します|Tu as joué au tennis hier ? — Non, je n'en ai pas fait.|La question est au passé, la réponse négative aussi : -ませんでした.|ませんでした
+v|けさ ７じに（　）。|おきました|おきます,おきません,おきましょう|Ce matin, je me suis levé à 7 h.|けさ (ce matin) demande le passé : -ました.|ました
+v|らいしゅう ともだちと えいがを（　）。|みます|みました,みませんでした,みて|La semaine prochaine, je vois un film avec un ami.|Le futur s'exprime avec le présent en -ます.|ます
+v|きのうは どこへも（　）。|いきませんでした|いきません,いきました,いきます|Hier, je ne suis allé nulle part.|どこへも + négation ; きのう → passé négatif -ませんでした.|ませんでした
+v|わたしは まいにち にほんごを（　）。|べんきょうします|べんきょうしました,べんきょうしませんでした,べんきょうして|J'étudie le japonais tous les jours.|まいにち = habitude → présent en -ます.|ます
+v|おととい デパートで くつを（　）。|かいました|かいます,かいません,かいましょう|Avant-hier, j'ai acheté des chaussures au grand magasin.|おととい (avant-hier) demande le passé.|ました
+v|A：あした パーティーに きますか。 B：いいえ、（　）。|きません|きませんでした,きました,きます|Tu viens à la fête demain ? — Non, je ne viens pas.|La question porte sur demain : réponse au présent négatif -ません.|ません
+v|わたしは コーヒーを ぜんぜん（　）。|のみません|のみます,のみました,のみましょう|Je ne bois pas du tout de café.|ぜんぜん (pas du tout) s'emploie avec une négation.|ません
+v|せんげつ きょうとへ（　）。|いきました|いきます,いきません,いって|Le mois dernier, je suis allé à Kyoto.|せんげつ (le mois dernier) demande le passé.|ました
+v|まいあさ シャワーを（　）。|あびます|あびました,あびませんでした,あびて|Je prends une douche tous les matins.|まいあさ = habitude → présent en -ます.|ます
+v|ゆうべ よく（　）か。|ねました|ねます,ねません,ねて|Tu as bien dormi cette nuit ?|ゆうべ (hier soir, cette nuit) demande le passé.|ました
+v|まいあさ コーヒーを（　）。|のみます|のみました,のみませんでした,のむます|Je bois du café tous les matins.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|あした ともだちに（　）。|あいます|あいました,あいませんでした,あうます|Demain, je vois un ami.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|いつも ７じに うちへ（　）。|かえります|かえりました,かえりませんでした,かえるます|Je rentre toujours à la maison à 19 h.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|らいねん にほんで（　）。|はたらきます|はたらきました,はたらきませんでした,はたらくます|L'année prochaine, je travaille au Japon.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|まいばん にっきを（　）。|かきます|かきました,かきませんでした,かくます|J'écris mon journal tous les soirs.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|しゅうまつは よく テニスを（　）。|します|しました,しませんでした,するます|Le week-end, je joue souvent au tennis.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|あしたは しけんですから、こんばん はやく（　）。|ねます|ねました,ねませんでした,ねるます|J'ai un examen demain, alors ce soir je me couche tôt.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|よく としょかんで ほんを（　）。|よみます|よみました,よみませんでした,よむます|Je lis souvent à la bibliothèque.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|まいにち でんしゃで かいしゃへ（　）。|いきます|いきました,いきませんでした,いくます|Je vais au bureau en train tous les jours.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|らいしゅうの どようび、ともだちが うちへ（　）。|きます|きました,きませんでした,くるます|Samedi prochain, un ami vient chez moi.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|いつも あさごはんに パンを（　）。|たべます|たべました,たべませんでした,たべるます|Je mange toujours du pain au petit-déjeuner.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|あした デパートで くつを（　）。|かいます|かいました,かいませんでした,かうます|Demain, j'achète des chaussures au grand magasin.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|まいばん ９じから テレビを（　）。|みます|みました,みませんでした,みるます|Tous les soirs, je regarde la télé à partir de 21 h.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|いまから しゅくだいを（　）。|します|しました,しませんでした,するます|Je fais mes devoirs maintenant.|Présent en -ます : habitude ou futur (いつも, まいにち, あした, らいしゅう…).|ます
+v|わたしは さかなを ぜんぜん（　）。|たべません|たべます,たべました,たべるません|Je ne mange pas du tout de poisson.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|あしたは あめですから、こうえんへ（　）。|いきません|いきます,いきませんでした,いきました|Demain il pleut, alors je ne vais pas au parc.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|あには あまり テレビを（　）。|みません|みます,みました,みるません|Mon grand frère ne regarde pas beaucoup la télé.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|A：こんばん いっしょに のみますか。 B：いいえ、（　）。|のみません|のみます,のみませんでした,のみました|On boit un verre ensemble ce soir ? — Non, je ne bois pas.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|まいにち いそがしいですから、あまり（　）。|ねません|ねます,ねました,ねるません|Je suis occupé tous les jours, alors je ne dors pas beaucoup.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|わたしは たばこを ぜんぜん（　）。|すいません|すいます,すいました,すうません|Je ne fume pas du tout.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|にちようびは やすみですから、かいしゃへ（　）。|いきません|いきます,いきませんでした,いきました|Le dimanche, c'est congé, alors je ne vais pas au bureau.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|らいしゅうは どこへも（　）。|いきません|いきます,いきませんでした,いきました|La semaine prochaine, je ne vais nulle part.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|あしたは なにも（　）。|しません|します,しませんでした,しました|Demain, je ne fais rien.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|わたしは おさけを あまり（　）。|のみません|のみます,のみました,のむません|Je ne bois pas beaucoup d'alcool.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|A：まいにち べんきょうしますか。 B：いいえ、まいにちは（　）。|しません|します,しませんでした,しました|Tu étudies tous les jours ? — Non, pas tous les jours.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|こんしゅうは いそがしいですから、テニスを（　）。|しません|します,しませんでした,しました|Cette semaine, je suis occupé, alors je ne joue pas au tennis.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|ちちは あさごはんを ぜんぜん（　）。|たべません|たべます,たべました,たべるません|Mon père ne prend jamais de petit-déjeuner.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|こんばんは うちに います。どこへも（　）。|でかけません|でかけます,でかけませんでした,でかけました|Ce soir, je reste à la maison. Je ne sors nulle part.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|A：あした きますか。 B：すみません、あしたは（　）。|きません|きます,きませんでした,きました|Tu viens demain ? — Désolé, demain je ne viens pas.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|いもうとは ぜんぜん（　）。|べんきょうしません|べんきょうします,べんきょうしました,べんきょうするません|Ma petite sœur n'étudie pas du tout.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|わたしは あまり てがみを（　）。|かきません|かきます,かきました,かくません|Je n'écris pas souvent de lettres.|Négatif présent : -ます devient -ません (habitude ou futur).|ません
+v|きのう ともだちと テニスを（　）。|しました|します,しません,しましょう|Hier, j'ai joué au tennis avec un ami.|Passé : -ます devient -ました (きのう, せんしゅう, けさ…). ましょう (« faisons ») ne va pas avec le passé.|ました
+v|けさ パンを（　）。|たべました|たべます,たべません,たべましょう|Ce matin, j'ai mangé du pain.|Passé : -ます devient -ました (きのう, せんしゅう, けさ…). ましょう (« faisons ») ne va pas avec le passé.|ました
+v|せんしゅう デパートへ（　）。|いきました|いきます,いきません,いきましょう|La semaine dernière, je suis allé au grand magasin.|Passé : -ます devient -ました (きのう, せんしゅう, けさ…). ましょう (« faisons ») ne va pas avec le passé.|ました
+v|ゆうべ ははに でんわを（　）。|かけました|かけます,かけません,かけましょう|Hier soir, j'ai téléphoné à ma mère.|Passé : -ます devient -ました (きのう, せんしゅう, けさ…). ましょう (« faisons ») ne va pas avec le passé.|ました
+v|きょねん にほんへ（　）。|きました|きます,きません,きましょう|Je suis venu au Japon l'an dernier.|Passé : -ます devient -ました (きのう, せんしゅう, けさ…). ましょう (« faisons ») ne va pas avec le passé.|ました
+v|きのうの ばん てがみを（　）。|かきました|かきます,かきません,かきましょう|Hier soir, j'ai écrit une lettre.|Passé : -ます devient -ました (きのう, せんしゅう, けさ…). ましょう (« faisons ») ne va pas avec le passé.|ました
+v|せんしゅうの にちようび、こうえんで しゃしんを（　）。|とりました|とります,とりません,とりましょう|Dimanche dernier, j'ai pris des photos au parc.|Passé : -ます devient -ました (きのう, せんしゅう, けさ…). ましょう (« faisons ») ne va pas avec le passé.|ました
+v|きのう としょかんで ほんを（　）。|かりました|かります,かりません,かりましょう|Hier, j'ai emprunté un livre à la bibliothèque.|Passé : -ます devient -ました (きのう, せんしゅう, けさ…). ましょう (« faisons ») ne va pas avec le passé.|ました
+v|けさ シャワーを（　）。|あびました|あびます,あびません,あびましょう|Ce matin, j'ai pris une douche.|Passé : -ます devient -ました (きのう, せんしゅう, けさ…). ましょう (« faisons ») ne va pas avec le passé.|ました
+v|きのうは よる １１じに うちへ（　）。|かえりました|かえります,かえりません,かえりましょう|Hier, je suis rentré à 23 h.|Passé : -ます devient -ました (きのう, せんしゅう, けさ…). ましょう (« faisons ») ne va pas avec le passé.|ました
+v|きょねんの なつやすみに うみで（　）。|およぎました|およぎます,およぎません,およぎましょう|Pendant les vacances de l'an dernier, j'ai nagé à la mer.|Passé : -ます devient -ました (きのう, せんしゅう, けさ…). ましょう (« faisons ») ne va pas avec le passé.|ました
+v|２ねんまえに にほんごの べんきょうを（　）。|はじめました|はじめます,はじめません,はじめましょう|J'ai commencé à étudier le japonais il y a 2 ans.|Passé : -ます devient -ました (きのう, せんしゅう, けさ…). ましょう (« faisons ») ne va pas avec le passé.|ました
+v|きのう せんせいに しつもんを（　）。|しました|します,しません,しましょう|Hier, j'ai posé une question au professeur.|Passé : -ます devient -ました (きのう, せんしゅう, けさ…). ましょう (« faisons ») ne va pas avec le passé.|ました
+v|せんしゅうは びょうきでしたから、がっこうへ（　）。|いきませんでした|いきません,いきました,いきます|J'étais malade la semaine dernière, alors je ne suis pas allé à l'école.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|けさは じかんが ありませんでしたから、あさごはんを（　）。|たべませんでした|たべません,たべました,たべます|Ce matin, je n'avais pas le temps, alors je n'ai pas pris de petit-déjeuner.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|きのうは ぜんぜん（　）。|べんきょうしませんでした|べんきょうしません,べんきょうしました,べんきょうします|Hier, je n'ai pas étudié du tout.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|A：きのう テレビを みましたか。 B：いいえ、（　）。|みませんでした|みません,みました,みます|Tu as regardé la télé hier ? — Non, je ne l'ai pas regardée.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|ゆうべは あまり（　）。|ねませんでした|ねません,ねました,ねます|Hier soir, je n'ai pas beaucoup dormi.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|たなかさんは いそがしかったですから、きのうの パーティーに（　）。|きませんでした|きません,きました,きます|M. Tanaka était occupé, alors il n'est pas venu à la fête d'hier.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|おとといは だれにも（　）。|あいませんでした|あいません,あいました,あいます|Avant-hier, je n'ai vu personne.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|きのうは いちにちじゅう うちに いました。なにも（　）。|しませんでした|しません,しました,します|Hier, je suis resté à la maison toute la journée. Je n'ai rien fait.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|A：けさ しんぶんを よみましたか。 B：いいえ、（　）。|よみませんでした|よみません,よみました,よみます|Tu as lu le journal ce matin ? — Non, je ne l'ai pas lu.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|A：なつやすみに りょこうに いきましたか。 B：いいえ、（　）。|いきませんでした|いきません,いきました,いきます|Tu es parti en voyage cet été ? — Non, je n'y suis pas allé.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|きのうの テストは ぜんぜん（　）。|わかりませんでした|わかりません,わかりました,わかります|Je n'ai rien compris à l'examen d'hier.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|せんしゅうは いそがしかったですから、ともだちに でんわを（　）。|かけませんでした|かけません,かけました,かけます|La semaine dernière, j'étais occupé, alors je n'ai pas appelé mes amis.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|A：ゆうべ メールを かきましたか。 B：いいえ、（　）。|かきませんでした|かきません,かきました,かきます|Tu as écrit l'e-mail hier soir ? — Non, je ne l'ai pas écrit.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|きのうは さむかったですから、こうえんで（　）。|あそびませんでした|あそびません,あそびました,あそびます|Hier, il faisait froid, alors je n'ai pas joué au parc.|Passé négatif : -ます devient -ませんでした.|ませんでした
+v|おとといは あめでしたから、せんたくを（　）。|しませんでした|しません,しました,します|Avant-hier, il pleuvait, alors je n'ai pas fait la lessive.|Passé négatif : -ます devient -ませんでした.|ませんでした
+a|この へやは（　）です。|ひろい|ひろいな,ひろく,ひろいで|Cette pièce est spacieuse.|Adjectif en い + です, tel quel, sans な.|い
+a|しずか（　）こうえんですね。|な|の,い,で|Quel parc calme !|Un adjectif en な garde な devant un nom : しずかな こうえん.|な
+a|きのうは さむ（　）です。|かった|い,くて,だった|Hier, il faisait froid.|Passé d'un adjectif en い : さむい → さむかった です.|い
+a|この ほんは あまり（　）。|おもしろくないです|おもしろいです,おもしろかったです,おもしろいでした|Ce livre n'est pas très intéressant.|あまり + négation = « pas très ». Négatif d'un adjectif en い : い → くない です.|い
+a|この まちは（　）です。|にぎやか|にぎやかな,にぎやかい,にぎやかの|Cette ville est animée.|Un adjectif en な perd な devant です : にぎやか です.|な
+a|たなかさんは（　）ひとです。|きれいな|きれい,きれいい,きれいの|Mme Tanaka est une belle personne.|きれい finit par い, mais c'est un adjectif en な : きれいな ひと.|な
+a|この りんごは やすくて（　）です。|おいしい|おいしいな,おいしく,おいしくて|Ces pommes sont bon marché et bonnes.|〜くて relie deux adjectifs en い : やすい → やすくて おいしい.|い
+a|きのうの テストは（　）です。|やさしかった|やさしい,やさしだった,やさしくて|Le test d'hier était facile.|Passé d'un adjectif en い : やさしい → やさしかった です.|い
+a|この こうえんは あまり（　）。|しずかじゃありません|しずかです,しずかでした,しずかくないです|Ce parc n'est pas très calme.|Négatif d'un adjectif en な : じゃありません (pas くない).|な
+a|きのうは（　）でした。|ひま|ひまな,ひまかった,ひまい|Hier, j'étais libre.|Passé d'un adjectif en な : ひま でした.|な
+a|この へやは ひろくて（　）です。|あかるい|あかるいな,あかるく,あかるくて|Cette pièce est spacieuse et lumineuse.|ひろい → ひろくて relie deux adjectifs en い.|い
+a|この まちは しずかで（　）です。|きれい|きれいな,きれいい,きれいで|Cette ville est calme et belle.|しずか → しずかで relie à la suite ; きれい garde sa forme devant です.|な
+a|きのうの えいがは（　）。|おもしろくなかったです|おもしろいでした,おもしろくないでした,おもしろかったでした|Le film d'hier n'était pas intéressant.|Passé négatif d'un adjectif en い : くなかった です.|い
+a|（　）くるまですね。|あたらしい|あたらしいな,あたらしく,あたらしの|Quelle voiture neuve !|Adjectif en い devant un nom : tel quel, sans な.|い
+a|この ケーキは とても（　）。|おいしいです|おいしいだ,おいしくです,おいしいでした|Ce gâteau est très bon.|Présent poli d'un adjectif en い : おいしい です.|い
+a|わたしは さかなが（　）です。|きらい|きらいな,きらくない,きらいだ|Je n'aime pas le poisson.|きらい est un adjectif en な : きらい です (sans な devant です).|な
+a|この ほんは（　）です。|おもしろい|おもしろいな,おもしろく,おもしろいの|Ce livre est intéressant.|Un adjectif en い se met tel quel devant です ou devant un nom, sans な.|い
+a|きのうは とても（　）です。|あつかった|あついでした,あつかったでした,あつくて|Hier, il faisait très chaud.|Passé d'un adjectif en い : い → かった です. Jamais « い でした ».|い
+a|この みせは あまり たか（　）です。|くない|いない,じゃない,かった|Ce magasin n'est pas très cher.|Négatif d'un adjectif en い : い → くない です. Jamais « い じゃないです ».|い
+a|（　）ひとですね。|やさしい|やさしいな,やさしく,やさしの|C'est une personne gentille.|Un adjectif en い se met tel quel devant です ou devant un nom, sans な.|い
+a|きのうの パーティーは（　）です。|たのしかった|たのしいでした,たのしだった,たのしくて|La fête d'hier était sympa.|Passé d'un adjectif en い : い → かった です. Jamais « い でした ».|い
+a|この へやは ちょっと（　）です。|せまい|せまいな,せまく,せまいの|Cette pièce est un peu étroite.|Un adjectif en い se met tel quel devant です ou devant un nom, sans な.|い
+a|きょうは てんきが（　）ですね。|いい|いいな,よく,いいの|Il fait beau aujourd'hui, hein.|いい est irrégulier : よくない, よかった, よくて.|い
+a|きのうは てんきが（　）です。|よかった|いかった,いいでした,よくて|Hier, il faisait beau.|いい est irrégulier : よくない, よかった, よくて.|い
+a|この カメラは あまり（　）。|よくないです|いくないです,いいじゃないです,よかったです|Cet appareil photo n'est pas très bien.|いい est irrégulier : よくない, よかった, よくて.|い
+a|この スープは あまり（　）。|あつくないです|あついじゃないです,あつくないだ,あついないです|Cette soupe n'est pas très chaude.|Négatif d'un adjectif en い : い → くない です. Jamais « い じゃないです ».|い
+a|きのうの しけんは（　）。|むずかしかったです|むずかしいでした,むずかしだったです,むずかしくないでした|L'examen d'hier était difficile.|Passé d'un adjectif en い : い → かった です. Jamais « い でした ».|い
+a|この レストランは（　）、やすいです。|おいしくて|おいしいで,おいしいくて,おいしいと|Ce restaurant est bon et pas cher.|Pour relier un adjectif en い à la suite : い → くて.|い
+a|たなかさんは せが（　）です。|たかい|たかいな,たかく,たかの|M. Tanaka est grand.|Un adjectif en い se met tel quel devant です ou devant un nom, sans な.|い
+a|この かばんは（　）、かるいです。|ちいさくて|ちいさいで,ちいさいくて,ちいさいと|Ce sac est petit et léger.|Pour relier un adjectif en い à la suite : い → くて.|い
+a|（　）いぬが すきです。|ちいさい|ちいさいな,ちいさく,ちいさの|J'aime les petits chiens.|Un adjectif en い se met tel quel devant です ou devant un nom, sans な.|い
+a|ふゆは（　）です。|さむい|さむいな,さむく,さむの|L'hiver, il fait froid.|Un adjectif en い se met tel quel devant です ou devant un nom, sans な.|い
+a|この くつは あまり（　）。|あたらしくないです|あたらしいじゃないです,あたらしくないだ,あたらしかったです|Ces chaussures ne sont pas très neuves.|Négatif d'un adjectif en い : い → くない です. Jamais « い じゃないです ».|い
+a|きのうは とても（　）。|いそがしかったです|いそがしいでした,いそがしくないでした,いそがしいだった|Hier, j'étais très occupé.|Passé d'un adjectif en い : い → かった です. Jamais « い でした ».|い
+a|にほんごは（　）ですか。|むずかしい|むずかしいな,むずかしく,むずかしの|Le japonais, c'est difficile ?|Un adjectif en い se met tel quel devant です ou devant un nom, sans な.|い
+a|この カレーは（　）ないです。|からく|からい,からいく,からかった|Ce curry n'est pas épicé.|Négatif d'un adjectif en い : い → くない です. Jamais « い じゃないです ».|い
+a|あの たてものは とても（　）です。|ふるい|ふるいな,ふるく,ふるの|Ce bâtiment est très vieux.|Un adjectif en い se met tel quel devant です ou devant un nom, sans な.|い
+a|A：りょこうは どうでしたか。 B：とても（　）です。|たのしかった|たのしいでした,たのしくて,たのしいだった|C'était comment, le voyage ? — C'était très sympa.|Passé d'un adjectif en い : い → かった です. Jamais « い でした ».|い
+a|この みちは（　）、あぶないです。|くらくて|くらいで,くらいくて,くらいと|Cette rue est sombre et dangereuse.|Pour relier un adjectif en い à la suite : い → くて.|い
+a|わたしの かさは（　）です。|あかい|あかいな,あかく,あかの|Mon parapluie est rouge.|Un adjectif en い se met tel quel devant です ou devant un nom, sans な.|い
+a|きのうは あまり さむ（　）。|くなかったです|いでした,くないでした,かったでした|Hier, il ne faisait pas très froid.|Passé négatif d'un adjectif en い : い → くなかった です.|い
+a|この みずは つめたくて（　）です。|おいしい|おいしいな,おいしく,おいしくて|Cette eau est fraîche et bonne.|Un adjectif en い se met tel quel devant です ou devant un nom, sans な.|い
+a|（　）いえに すみたいです。|おおきい|おおきいな,おおきく,おおきの|Je veux habiter dans une grande maison.|Un adjectif en い se met tel quel devant です ou devant un nom, sans な.|い
+a|この もんだいは（　）です。|やさしい|やさしいな,やさしく,やさしの|Ce problème est facile.|Un adjectif en い se met tel quel devant です ou devant un nom, sans な.|い
+a|この ケーキは（　）、おいしいです。|あまくて|あまいで,あまいくて,あまいと|Ce gâteau est sucré et bon.|Pour relier un adjectif en い à la suite : い → くて.|い
+a|この こうえんは（　）です。|きれい|きれいな,きれいい,きれいの|Ce parc est joli.|きれい et きらい finissent par い, mais ce sont des adjectifs en な.|な
+a|たなかさんは いつも（　）ですね。|げんき|げんきな,げんきい,げんきの|M. Tanaka est toujours en forme.|Un adjectif en な perd な devant です : しずか です.|な
+a|ここは（　）まちです。|しずかな|しずか,しずかい,しずかの|C'est une ville calme.|Un adjectif en な prend な devant un nom : しずかな まち.|な
+a|わたしは にほんの りょうりが（　）です。|すき|すきな,すきい,すきだ|J'aime la cuisine japonaise.|Un adjectif en な perd な devant です : しずか です.|な
+a|あには りょうりが（　）です。|じょうず|じょうずな,じょうずい,じょうずの|Mon grand frère cuisine bien.|Un adjectif en な perd な devant です : しずか です.|な
+a|わたしは うたが（　）です。|へた|へたな,へたい,へたの|Je chante mal.|Un adjectif en な perd な devant です : しずか です.|な
+a|きのう（　）ひとに あいました。|ゆうめいな|ゆうめい,ゆうめいい,ゆうめいの|Hier, j'ai rencontré une personne célèbre.|Un adjectif en な prend な devant un nom : しずかな まち.|な
+a|あの デパートは いつも（　）です。|にぎやか|にぎやかな,にぎやかい,にぎやかの|Ce grand magasin est toujours animé.|Un adjectif en な perd な devant です : しずか です.|な
+a|きのうの こうえんは（　）でした。|しずか|しずかな,しずかかった,しずかい|Le parc était calme hier.|Passé d'un adjectif en な : でした. Jamais かった.|な
+a|きょうは（　）じゃありません。|ひま|ひまな,ひまく,ひまい|Aujourd'hui, je ne suis pas libre.|Négatif d'un adjectif en な : じゃ ありません (ou じゃ ないです). Jamais くない.|な
+a|しごとは（　）でしたか。|たいへん|たいへんな,たいへんかった,たいへんい|Le travail a été dur ?|Passé d'un adjectif en な : でした. Jamais かった.|な
+a|この へやは（　）、ひろいです。|きれいで|きれいくて,きれいな,きれいて|Cette pièce est propre et spacieuse.|Pour relier un adjectif en な à la suite : で.|な
+a|あの ひとは（　）、やさしいです。|しんせつで|しんせつくて,しんせつな,しんせつて|Cette personne est serviable et gentille.|Pour relier un adjectif en な à la suite : で.|な
+a|この まちは あまり（　）。|にぎやかじゃありません|にぎやかくないです,にぎやかないです,にぎやかでした|Cette ville n'est pas très animée.|Négatif d'un adjectif en な : じゃ ありません (ou じゃ ないです). Jamais くない.|な
+a|きのうの テストは（　）でした。|かんたん|かんたんな,かんたんかった,かんたんい|L'examen d'hier était simple.|Passé d'un adjectif en な : でした. Jamais かった.|な
+a|（　）なまえですね。|きれいな|きれい,きれいい,きれいの|C'est un joli nom.|きれい et きらい finissent par い, mais ce sont des adjectifs en な.|な
+a|わたしは べんきょうが あまり（　）。|すきじゃありません|すきくないです,すきないです,すきでした|Je n'aime pas trop étudier.|Négatif d'un adjectif en な : じゃ ありません (ou じゃ ないです). Jamais くない.|な
+a|えきの ちかくは（　）です。|べんり|べんりな,べんりい,べんりの|Près de la gare, c'est pratique.|Un adjectif en な perd な devant です : しずか です.|な
+a|この がっこうには（　）くにの ひとが います。|いろいろな|いろいろ,いろいろい,いろいろだ|Dans cette école, il y a des gens de divers pays.|Un adjectif en な prend な devant un nom : しずかな まち.|な
+a|これは（　）ほんです。|たいせつな|たいせつ,たいせつい,たいせつの|C'est un livre précieux.|Un adjectif en な prend な devant un nom : しずかな まち.|な
+a|きのうは（　）でしたが、きょうは いそがしいです。|ひま|ひまな,ひまかった,ひまい|Hier, j'étais libre, mais aujourd'hui je suis occupé.|Passé d'un adjectif en な : でした. Jamais かった.|な
+a|この としょかんは（　）、ひろいです。|しずかで|しずかくて,しずかな,しずかて|Cette bibliothèque est calme et spacieuse.|Pour relier un adjectif en な à la suite : で.|な
+a|（　）たべものは なんですか。|すきな|すき,すきい,すきの|Quel est ton plat préféré ?|Un adjectif en な prend な devant un nom : しずかな まち.|な
+a|わたしの（　）たべものは にんじんです。|きらいな|きらい,きらいい,きらいの|L'aliment que je déteste, ce sont les carottes.|きれい et きらい finissent par い, mais ce sont des adjectifs en な.|な
+a|マリーさんは にほんごが（　）ですね。|じょうず|じょうずな,じょうずい,じょうずの|Marie parle bien japonais, hein.|Un adjectif en な perd な devant です : しずか です.|な
+a|（　）こどもですね。|げんきな|げんき,げんきい,げんきの|C'est un enfant plein d'énergie.|Un adjectif en な prend な devant un nom : しずかな まち.|な
+a|この ホテルは あまり（　）。|きれいじゃありません|きれいくないです,きれいないです,きれいでした|Cet hôtel n'est pas très propre.|きれい et きらい finissent par い, mais ce sont des adjectifs en な.|な
+a|きのうの まつりは とても（　）でした。|にぎやか|にぎやかな,にぎやかかった,にぎやかい|La fête d'hier était très animée.|Passé d'un adjectif en な : でした. Jamais かった.|な
+a|あの せんせいは とても（　）です。|しんせつ|しんせつな,しんせつい,しんせつの|Ce professeur est très serviable.|Un adjectif en な perd な devant です : しずか です.|な
+a|わたしの へやは（　）じゃありません。|しずか|しずかな,しずかく,しずかい|Ma chambre n'est pas calme.|Négatif d'un adjectif en な : じゃ ありません (ou じゃ ないです). Jamais くない.|な
+te|ここに なまえを（　）ください。|かいて|かきて,かく,かいた|Écrivez votre nom ici, s'il vous plaît.|〜て ください = demande polie. かく → かいて.|ください
+te|いま あめが（　）います。|ふって|ふりて,ふる,ふった|Il pleut en ce moment.|〜て います = action en cours. ふる → ふって.|います
+te|すみません、ちょっと（　）ください。|まって|まちて,まつ,まった|Excusez-moi, attendez un peu, s'il vous plaît.|まつ → まって (les verbes en つ, る, う font って).|ください
+te|あさ ごはんを（　）、がっこうへ いきます。|たべて|たべます,たべる,たべた|Le matin, je mange puis je vais à l'école.|La forme en -て relie des actions dans l'ordre : « je mange, puis je vais… ».|enchain
+te|ここで たばこを すわ（　）ください。|ないで|て,ない,ます|Ne fumez pas ici, s'il vous plaît.|〜ないで ください = « ne … pas, s'il vous plaît ».|ないで
+te|しゃしんを（　）も いいですか。|とって|とりて,とる,とった|Je peux prendre une photo ?|〜ても いいですか = demander la permission. とる → とって.|もいい
+te|わたしは とうきょうに（　）います。|すんで|すみて,すむ,すんだ|J'habite à Tokyo.|すんで います = habiter (un état qui dure). すむ → すんで.|います
+te|すみません、もう いちど（　）ください。|いって|いいて,いう,いった|Pardon, répétez, s'il vous plaît.|いう → いって (う → って).|ください
+te|まどを（　）ください。|あけて|あけって,あける,あけた|Ouvrez la fenêtre, s'il vous plaît.|あける (type たべる) → あけて.|ください
+te|いま ごはんを（　）います。|たべて|たべって,たべる,たべた|Je suis en train de manger.|〜て います = action en cours. たべる → たべて.|います
+te|あねは ぎんこうで（　）います。|はたらいて|はたらきて,はたらく,はたらいた|Ma grande sœur travaille dans une banque.|はたらく → はたらいて (く → いて).|います
+te|ここに（　）も いいですか。|すわって|すわりて,すわる,すわった|Je peux m'asseoir ici ?|〜ても いいですか = demander la permission. すわる → すわって.|もいい
+te|おふろに（　）、ねます。|はいって|はいりて,はいる,はいった|Je prends mon bain, puis je me couche.|はいる → はいって, pour enchaîner deux actions.|enchain
+te|ここで およが（　）ください。|ないで|て,ない,ます|Ne nagez pas ici, s'il vous plaît.|〜ないで ください = interdiction polie.|ないで
+te|てがみを（　）から、ねます。|かいて|かきて,かく,かいた|J'écris une lettre, puis je me couche.|〜てから = « après avoir… ». かく → かいて.|enchain
+te|でんきを（　）ください。|けして|けすて,けす,けした|Éteignez la lumière, s'il vous plaît.|けす → けして (す → して).|ください
+te|みちが わかりません。ちょっと（　）ください。|おしえて|おしえって,おしえる,おしえた|Je ne connais pas le chemin. Vous pouvez m'indiquer ?|おしえる (type たべる) → おしえて.|ください
+te|ゆっくり（　）ください。|はなして|はなしって,はなす,はなした|Parlez lentement, s'il vous plaît.|Forme en -て + ください = demander poliment : « faites…, s'il vous plaît ».|ください
+te|ドアを（　）ください。|しめて|しめって,しめる,しめた|Fermez la porte, s'il vous plaît.|Forme en -て + ください = demander poliment : « faites…, s'il vous plaît ».|ください
+te|この かんじを（　）ください。|よんで|よみて,よむ,よんだ|Lisez ce kanji, s'il vous plaît.|Forme en -て + ください = demander poliment : « faites…, s'il vous plaît ».|ください
+te|あした ９じに（　）ください。|きて|くって,くる,きた|Venez demain à 9 h, s'il vous plaît.|Forme en -て + ください = demander poliment : « faites…, s'il vous plaît ».|ください
+te|この ペンを（　）ください。|つかって|つかいて,つかう,つかった|Utilisez ce stylo, s'il vous plaît.|Forme en -て + ください = demander poliment : « faites…, s'il vous plaît ».|ください
+te|いっしょに（　）ください。|うたって|うたいて,うたう,うたった|Chantez avec nous, s'il vous plaît.|Forme en -て + ください = demander poliment : « faites…, s'il vous plaît ».|ください
+te|ここで くつを（　）ください。|ぬいで|ぬぎて,ぬいて,ぬいだ|Enlevez vos chaussures ici, s'il vous plaît.|Forme en -て + ください = demander poliment : « faites…, s'il vous plaît ».|ください
+te|その しゃしんを（　）ください。|みせて|みせって,みせる,みせた|Montrez-moi cette photo, s'il vous plaît.|Forme en -て + ください = demander poliment : « faites…, s'il vous plaît ».|ください
+te|くらいですから、でんきを（　）ください。|つけて|つけって,つける,つけた|Il fait sombre, allumez la lumière, s'il vous plaît.|Forme en -て + ください = demander poliment : « faites…, s'il vous plaît ».|ください
+te|ここで しゃしんを（　）ください。|とらないで|とりないで,とるないで,とらなくて|Ne prenez pas de photos ici, s'il vous plaît.|Forme en -ない + で ください = « ne … pas, s'il vous plaît ».|ないで
+te|びょういんで でんわを（　）ください。|かけないで|かけらないで,かけるないで,かけなくて|Ne téléphonez pas à l'hôpital, s'il vous plaît.|Forme en -ない + で ください = « ne … pas, s'il vous plaît ».|ないで
+te|としょかんで（　）ください。|はなさないで|はなしないで,はなすないで,はなさなくて|Ne parlez pas à la bibliothèque, s'il vous plaît.|Forme en -ない + で ください = « ne … pas, s'il vous plaît ».|ないで
+te|この みずを（　）ください。|のまないで|のみないで,のむないで,のまなくて|Ne buvez pas cette eau, s'il vous plaît.|Forme en -ない + で ください = « ne … pas, s'il vous plaît ».|ないで
+te|さむいですから、まどを（　）ください。|あけないで|あけらないで,あけるないで,あけなくて|Il fait froid, n'ouvrez pas la fenêtre, s'il vous plaît.|Forme en -ない + で ください = « ne … pas, s'il vous plaît ».|ないで
+te|わたしの ケーキを（　）ください。|たべないで|たべらないで,たべるないで,たべなくて|Ne mange pas mon gâteau, s'il te plaît.|Forme en -ない + で ください = « ne … pas, s'il vous plaît ».|ないで
+te|かさを（　）ください。|わすれないで|わすれらないで,わすれるないで,わすれなくて|N'oubliez pas votre parapluie.|Forme en -ない + で ください = « ne … pas, s'il vous plaît ».|ないで
+te|その いすに（　）ください。|すわらないで|すわりないで,すわるないで,すわらなくて|Ne vous asseyez pas sur cette chaise, s'il vous plaît.|Forme en -ない + で ください = « ne … pas, s'il vous plaît ».|ないで
+te|だいじょうぶです。しんぱい（　）ください。|しないで|すないで,するないで,しなくて|Ça va. Ne vous inquiétez pas.|Forme en -ない + で ください = « ne … pas, s'il vous plaît ».|ないで
+te|あぶないですから、ここで あそば（　）ください。|ないで|て,ない,ます|C'est dangereux, ne jouez pas ici.|Forme en -ない + で ください = « ne … pas, s'il vous plaît ».|ないで
+te|この へやに はいら（　）ください。|ないで|て,ない,ます|N'entrez pas dans cette pièce, s'il vous plaît.|Forme en -ない + で ください = « ne … pas, s'il vous plaît ».|ないで
+te|まだ かえら（　）ください。|ないで|て,ない,ます|Ne partez pas encore, s'il vous plaît.|Forme en -ない + で ください = « ne … pas, s'il vous plaît ».|ないで
+te|でんきを けさ（　）ください。|ないで|て,ない,ます|N'éteignez pas la lumière, s'il vous plaît.|Forme en -ない + で ください = « ne … pas, s'il vous plaît ».|ないで
+te|いま テレビを（　）います。|みて|みって,みる,みた|Je suis en train de regarder la télé.|Forme en -て + います = action en cours : « être en train de ».|います
+te|こどもたちは こうえんで（　）います。|あそんで|あそびて,あそぶ,あそんだ|Les enfants jouent au parc.|Forme en -て + います = action en cours : « être en train de ».|います
+te|ははは だいどころで りょうりを（　）います。|して|しって,する,した|Ma mère fait la cuisine dans la cuisine.|Forme en -て + います = action en cours : « être en train de ».|います
+te|あには けっこん（　）います。|して|しって,する,した|Mon grand frère est marié.|Forme en -て + います décrit aussi un état qui dure : すんで, しって, けっこんして, きて (porter).|います
+te|いもうとは いま へやで（　）います。|ねて|ねって,ねる,ねた|Ma petite sœur dort dans sa chambre.|Forme en -て + います = action en cours : « être en train de ».|います
+te|たなかさんの でんわばんごうを（　）いますか。|しって|しりて,しる,しった|Tu connais le numéro de M. Tanaka ?|Forme en -て + います décrit aussi un état qui dure : すんで, しって, けっこんして, きて (porter).|います
+te|ちちは いま しんぶんを（　）います。|よんで|よみて,よむ,よんだ|Mon père lit le journal en ce moment.|Forme en -て + います = action en cours : « être en train de ».|います
+te|こどもが こうえんを（　）います。|はしって|はしりて,はしる,はしった|Un enfant court dans le parc.|Forme en -て + います = action en cours : « être en train de ».|います
+te|あねは だいがくで フランスごを（　）います。|べんきょうして|べんきょうしって,べんきょうする,べんきょうした|Ma grande sœur étudie le français à l'université.|Forme en -て + います = action en cours : « être en train de ».|います
+te|マリーさんは あかい セーターを（　）います。|きて|きって,きる,きた|Marie porte un pull rouge.|Forme en -て + います décrit aussi un état qui dure : すんで, しって, けっこんして, きて (porter).|います
+te|わたしは いま おんがくを（　）います。|きいて|ききて,きく,きいた|J'écoute de la musique en ce moment.|Forme en -て + います = action en cours : « être en train de ».|います
+te|この ペンを（　）も いいですか。|かりて|かりって,かりる,かりた|Je peux emprunter ce stylo ?|Forme en -て + も いいですか = demander la permission : « je peux… ? ».|もいい
+te|あついですね。まどを（　）も いいですか。|あけて|あけって,あける,あけた|Il fait chaud. Je peux ouvrir la fenêtre ?|Forme en -て + も いいですか = demander la permission : « je peux… ? ».|もいい
+te|ここで たばこを（　）も いいですか。|すって|すいて,すう,すった|Je peux fumer ici ?|Forme en -て + も いいですか = demander la permission : « je peux… ? ».|もいい
+te|すみません、トイレへ（　）も いいですか。|いって|いきて,いく,いった|Excusez-moi, je peux aller aux toilettes ?|Forme en -て + も いいですか = demander la permission : « je peux… ? ».|もいい
+te|この ケーキを（　）も いいですか。|たべて|たべって,たべる,たべた|Je peux manger ce gâteau ?|Forme en -て + も いいですか = demander la permission : « je peux… ? ».|もいい
+te|テレビを（　）も いいですか。|つけて|つけって,つける,つけた|Je peux allumer la télé ?|Forme en -て + も いいですか = demander la permission : « je peux… ? ».|もいい
+te|あした がっこうを（　）も いいですか。|やすんで|やすみて,やすむ,やすんだ|Je peux manquer l'école demain ?|Forme en -て + も いいですか = demander la permission : « je peux… ? ».|もいい
+te|ここに にもつを（　）も いいですか。|おいて|おきて,おく,おいた|Je peux poser mes bagages ici ?|Forme en -て + も いいですか = demander la permission : « je peux… ? ».|もいい
+te|この へやに（　）も いいですか。|はいって|はいりて,はいる,はいった|Je peux entrer dans cette pièce ?|Forme en -て + も いいですか = demander la permission : « je peux… ? ».|もいい
+te|しつもんを（　）も いいですか。|して|しって,する,した|Je peux poser une question ?|Forme en -て + も いいですか = demander la permission : « je peux… ? ».|もいい
+te|あなたの じしょを（　）も いいですか。|つかって|つかいて,つかう,つかった|Je peux utiliser ton dictionnaire ?|Forme en -て + も いいですか = demander la permission : « je peux… ? ».|もいい
+te|もう（　）も いいですか。|かえって|かえりて,かえる,かえった|Je peux rentrer maintenant ?|Forme en -て + も いいですか = demander la permission : « je peux… ? ».|もいい
+te|えんぴつで（　）も いいですか。|かいて|かきて,かく,かいた|Je peux écrire au crayon ?|Forme en -て + も いいですか = demander la permission : « je peux… ? ».|もいい
+te|あさ（　）、かおを あらいます。|おきて|おきって,おきる,おきた|Le matin, je me lève, puis je me lave le visage.|La forme en -て enchaîne les actions dans l'ordre : « je fais A, puis B ».|enchain
+te|うちへ（　）、ばんごはんを たべます。|かえって|かえりて,かえる,かえった|Je rentre à la maison, puis je dîne.|La forme en -て enchaîne les actions dans l'ordre : « je fais A, puis B ».|enchain
+te|てを（　）から、ごはんを たべます。|あらって|あらいて,あらう,あらった|Je mange après m'être lavé les mains.|Forme en -て + から = « après avoir fait A, je fais B ».|enchain
+te|デパートへ（　）、くつを かいました。|いって|いきて,いく,いった|Je suis allé au grand magasin et j'ai acheté des chaussures.|La forme en -て enchaîne les actions dans l'ordre : « je fais A, puis B ».|enchain
+te|しゅくだいを（　）から、あそびます。|して|しって,する,した|Je joue après avoir fait mes devoirs.|Forme en -て + から = « après avoir fait A, je fais B ».|enchain
+te|えきで でんしゃに（　）、とうきょうへ いきました。|のって|のりて,のる,のった|J'ai pris le train à la gare et je suis allé à Tokyo.|La forme en -て enchaîne les actions dans l'ordre : « je fais A, puis B ».|enchain
+te|ともだちに（　）、いっしょに えいがを みました。|あって|あいて,あう,あった|J'ai retrouvé un ami et on a vu un film ensemble.|La forme en -て enchaîne les actions dans l'ordre : « je fais A, puis B ».|enchain
+te|ほんを（　）から、ねました。|よんで|よみて,よむ,よんだ|Je me suis couché après avoir lu un livre.|Forme en -て + から = « après avoir fait A, je fais B ».|enchain
+te|はを（　）から、ねます。|みがいて|みがきて,みがく,みがいた|Je me couche après m'être brossé les dents.|Forme en -て + から = « après avoir fait A, je fais B ».|enchain
+te|ばんごはんを（　）、テレビを みます。|たべて|たべって,たべる,たべた|Je dîne, puis je regarde la télé.|La forme en -て enchaîne les actions dans l'ordre : « je fais A, puis B ».|enchain
+te|シャワーを（　）から、ねます。|あびて|あびって,あびる,あびた|Je me couche après avoir pris une douche.|Forme en -て + から = « après avoir fait A, je fais B ».|enchain
+te|コーヒーを（　）、しごとを はじめます。|のんで|のみて,のむ,のんだ|Je bois un café, puis je commence le travail.|La forme en -て enchaîne les actions dans l'ordre : « je fais A, puis B ».|enchain
+w|なつやすみに にほんへ（　）です。|いきたい|いきましょう,いきませんか,いって|Je veux aller au Japon pendant les vacances d'été.|〜たい です = vouloir faire quelque chose.|たい
+w|A：いっしょに ひるごはんを たべ（　）。 B：ええ、たべましょう。|ませんか|ました,ません,たくない|On déjeune ensemble ? — Oui, mangeons ensemble.|〜ませんか = invitation polie (« et si on… ? »).|ませんか
+w|つかれましたね。すこし（　）。|やすみましょう|やすみません,やすみたくない,やすみませんでした|On est fatigués, hein. Reposons-nous un peu.|〜ましょう = proposer de faire quelque chose ensemble : « faisons… ».|ましょう
+w|なにが（　）ですか。|のみたい|のみましょう,のみませんか,のんで|Qu'est-ce que tu veux boire ?|〜たい です = vouloir. Ici : « qu'est-ce que tu veux boire ? ».|たい
+w|わたしは みず（　）のみたいです。|が|で,に,へ|Je veux boire de l'eau.|Avec 〜たい, l'objet peut prendre が (を est aussi possible).|たい
+w|えきまで いっしょに（　）。|いきましょう|いくましょう,いきたいでした,いきますでした|Allons ensemble jusqu'à la gare.|-ましょう se forme sur le radical en -ます : いきます → いきましょう.|ましょう
+w|あたらしい くつが（　）です。|かいたい|かいましょう,かいませんか,かって|Je veux acheter de nouvelles chaussures.|〜たい です = vouloir. かいます → かいたい です.|たい
+w|A：にもつが おもいです。 B：わたしが（　）か。|もちましょう|もちたい,もって,もちたくない|Les bagages sont lourds. — Je les porte pour vous ?|〜ましょうか = proposer son aide.|ましょうか
+w|こんど いっしょに テニスを し（　）。|ませんか|ました,たくて,まして|La prochaine fois, on joue au tennis ensemble ?|〜ませんか = invitation polie.|ませんか
+w|わたしは あまり べんきょうし（　）です。|たくない|たい,ましょう,ません|Je n'ai pas très envie d'étudier.|あまり + négation : 〜たくない です.|たい
+w|なつやすみに なにを し（　）ですか。|たい|ましょう,ません,て|Que veux-tu faire pendant les vacances d'été ?|〜たい です = vouloir faire.|たい
+w|A：ひるごはんを たべましょうか。 B：ええ、（　）。|たべましょう|たべたいでした,たべませんか,たべて|On déjeune ? — Oui, mangeons.|On accepte une proposition avec 〜ましょう.|ましょう
+w|きょうは さむいですから、どこへも いき（　）です。|たくない|たい,ましょう,ません|Il fait froid, donc je ne veux aller nulle part aujourd'hui.|どこへも + négation : 〜たくない です.|たい
+w|かぜを ひきました。きょうは はやく ね（　）です。|たい|ましょう,ませんか,て|J'ai attrapé un rhume. Aujourd'hui, je veux me coucher tôt.|〜たい です = vouloir faire.|たい
+w|あついですね。なにか つめたい ものを のみ（　）。|ましょう|たいでした,て,る|Il fait chaud. Buvons quelque chose de frais.|〜ましょう = proposer de faire ensemble.|ましょう
+w|わたしは にほんで（　）です。|はたらきたい|はたらきましょう,はたらいて,はたらくたい|Je veux travailler au Japon.|Radical du verbe + たい です = « je veux faire… ».|たい
+w|おなかが すきました。なにか（　）です。|たべたい|たべましょう,たべて,たべるたい|J'ai faim. Je veux manger quelque chose.|Radical du verbe + たい です = « je veux faire… ».|たい
+w|しゅうまつは ゆっくり（　）です。|やすみたい|やすみましょう,やすんで,やすむたい|Ce week-end, je veux me reposer tranquillement.|Radical du verbe + たい です = « je veux faire… ».|たい
+w|いつか ふじさんに（　）です。|のぼりたい|のぼりましょう,のぼって,のぼるたい|Un jour, je veux gravir le mont Fuji.|Radical du verbe + たい です = « je veux faire… ».|たい
+w|いま だれに いちばん（　）ですか。|あいたい|あいましょう,あって,あうたい|Qui veux-tu voir le plus en ce moment ?|Radical du verbe + たい です = « je veux faire… ».|たい
+w|しょうらい いしゃに（　）です。|なりたい|なりましょう,なって,なるたい|Plus tard, je veux devenir médecin.|Radical du verbe + たい です = « je veux faire… ».|たい
+w|きょうは つかれましたから、なにも し（　）です。|たくない|たい,ましょう,ません|Je suis fatigué, je ne veux rien faire aujourd'hui.|Négatif de たい : たい → たくない です = « je ne veux pas ».|たい
+w|あの えいがは こわいですから、み（　）です。|たくない|たい,ましょう,ません|Ce film fait peur, je ne veux pas le voir.|Négatif de たい : たい → たくない です = « je ne veux pas ».|たい
+w|きょうは うちで テレビを み（　）です。|たい|ましょう,ません,て|Aujourd'hui, je veux regarder la télé à la maison.|Radical du verbe + たい です = « je veux faire… ».|たい
+w|にほんの うたを ならい（　）です。|たい|ましょう,ません,て|Je veux apprendre des chansons japonaises.|Radical du verbe + たい です = « je veux faire… ».|たい
+w|なつやすみに どこへ いき（　）ですか。|たい|ましょう,ません,て|Où veux-tu aller pendant les vacances d'été ?|Radical du verbe + たい です = « je veux faire… ».|たい
+w|もう おそいですね。そろそろ（　）。|かえりましょう|かえりませんでした,かえりましょうでした,かえりたいでした|Il est tard. Rentrons bientôt.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|あめですから、うちで えいがを（　）。|みましょう|みませんでした,みましょうでした,みたいでした|Il pleut, regardons un film à la maison.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|１０じに なりました。さあ、（　）。|はじめましょう|はじめませんでした,はじめましょうでした,はじめたいでした|Il est 10 h. Allez, commençons.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|みんなで しゃしんを（　）。|とりましょう|とりませんでした,とりましょうでした,とりたいでした|Prenons une photo tous ensemble.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|A：あした どこで あいましょうか。 B：えきで（　）。|あいましょう|あいませんでした,あいましょうでした,あいたいでした|On se retrouve où demain ? — Retrouvons-nous à la gare.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|つかれましたね。ちょっと コーヒーを（　）。|のみましょう|のみませんでした,のみましょうでした,のみたいでした|On est fatigués. Prenons un petit café.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|いい てんきですから、こうえんまで（　）。|あるきましょう|あるきませんでした,あるきましょうでした,あるきたいでした|Il fait beau, marchons jusqu'au parc.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|いっしょに うたを（　）。|うたいましょう|うたいませんでした,うたいましょうでした,うたいたいでした|Chantons ensemble.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|らいしゅう また テニスを（　）。|しましょう|しませんでした,しましょうでした,したいでした|Rejouons au tennis la semaine prochaine.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|A：なにを たべましょうか。 B：すしを（　）。|たべましょう|たべませんでした,たべましょうでした,たべたいでした|On mange quoi ? — Mangeons des sushis.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|さむいですね。まどを（　）。|しめましょう|しめませんでした,しめましょうでした,しめたいでした|Il fait froid. Fermons la fenêtre.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|いっしょに にほんごを（　）。|べんきょうしましょう|べんきょうしませんでした,べんきょうしましょうでした,べんきょうしたいでした|Étudions le japonais ensemble.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|A：いっしょに かえりませんか。 B：ええ、（　）。|かえりましょう|かえりませんでした,かえりましょうでした,かえりたいでした|On rentre ensemble ? — Oui, rentrons.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|あついですね。プールで（　）。|およぎましょう|およぎませんでした,およぎましょうでした,およぎたいでした|Il fait chaud. Allons nager à la piscine.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|みんなで へやを（　）。|そうじしましょう|そうじしませんでした,そうじしましょうでした,そうじしたいでした|Faisons le ménage de la pièce tous ensemble.|Radical + ましょう = « faisons… » : on propose de faire ensemble.|ましょう
+w|A：まどを（　）。 B：ええ、おねがいします。|あけましょうか|あけましたか,あけたくないですか,あけましょうでしたか|Voulez-vous que j'ouvre la fenêtre ? — Oui, s'il vous plaît.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：しゃしんを（　）。 B：はい、おねがいします。|とりましょうか|とりましたか,とりたくないですか,とりましょうでしたか|Voulez-vous que je prenne la photo ? — Oui, s'il vous plaît.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：あめですね。かさを（　）。 B：ありがとう ございます。|かしましょうか|かしましたか,かしたくないですか,かしましょうでしたか|Il pleut. Voulez-vous que je vous prête un parapluie ? — Merci beaucoup.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：みちを（　）。 B：ありがとう、おねがいします。|おしえましょうか|おしえましたか,おしえたくないですか,おしえましょうでしたか|Voulez-vous que je vous indique le chemin ? — Merci, volontiers.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：くらいですね。でんきを（　）。 B：ええ、おねがいします。|つけましょうか|つけましたか,つけたくないですか,つけましょうでしたか|Il fait sombre. J'allume la lumière ? — Oui, s'il vous plaît.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：コーヒーを（　）。 B：はい、おねがいします。|いれましょうか|いれましたか,いれたくないですか,いれましょうでしたか|Je vous fais un café ? — Oui, s'il vous plaît.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：その かばん、（　）。 B：すみません、おねがいします。|もちましょうか|もちましたか,もちたくないですか,もちましょうでしたか|Je porte ce sac pour vous ? — Merci, volontiers.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：タクシーを（　）。 B：ええ、おねがいします。|よびましょうか|よびましたか,よびたくないですか,よびましょうでしたか|J'appelle un taxi ? — Oui, s'il vous plaît.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：さむいですか。エアコンを（　）。 B：はい、おねがいします。|けしましょうか|けしましたか,けしたくないですか,けしましょうでしたか|Vous avez froid ? J'éteins la clim ? — Oui, s'il vous plaît.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：ドアを（　）。 B：ええ、おねがいします。|しめましょうか|しめましたか,しめたくないですか,しめましょうでしたか|Je ferme la porte ? — Oui, s'il vous plaît.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：もう いちど（　）。 B：はい、おねがいします。|いいましょうか|いいましたか,いいたくないですか,いいましょうでしたか|Voulez-vous que je le répète ? — Oui, s'il vous plaît.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：ちずを（　）。 B：ありがとう ございます。|かきましょうか|かきましたか,かきたくないですか,かきましょうでしたか|Voulez-vous que je vous dessine un plan ? — Merci beaucoup.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：おさらを（　）。 B：ええ、おねがいします。|あらいましょうか|あらいましたか,あらいたくないですか,あらいましょうでしたか|Je fais la vaisselle ? — Oui, s'il vous plaît.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：この てがみ、ゆうびんきょくへ（　）。 B：ありがとう、おねがいします。|だしましょうか|だしましたか,だしたくないですか,だしましょうでしたか|Je poste cette lettre pour vous ? — Merci, volontiers.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：テレビを（　）。 B：いいえ、だいじょうぶです。|けしましょうか|けしましたか,けしたくないですか,けしましょうでしたか|J'éteins la télé ? — Non, ça va.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：あした なんじに（　）。 B：１０じに きて ください。|きましょうか|きましたか,きたくないですか,きましょうでしたか|À quelle heure dois-je venir demain ? — Venez à 10 h.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：どこで（　）。 B：あの きっさてんで あいましょう。|あいましょうか|あいましたか,あいたくないですか,あいましょうでしたか|Où est-ce qu'on se retrouve ? — Retrouvons-nous dans ce café.|Radical + ましょうか = « et si on… ? » : on propose une décision commune.|ましょうか
+w|A：まどを あけ（　）。 B：ええ、おねがいします。|ましょうか|ませんか,ましたか,たいですか|Voulez-vous que j'ouvre la fenêtre ? — Oui, s'il vous plaît.|Radical + ましょうか = « voulez-vous que je… ? » : on propose son aide.|ましょうか
+w|A：こんど いっしょに えいがを（　）。 B：ええ、いいですね。|みませんか|みましたか,みたいでしたか,みましょうでしたか|Et si on allait voir un film ensemble ? — Oui, bonne idée.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：いっしょに こうえんを（　）。 B：ええ、さんぽしましょう。|さんぽしませんか|さんぽしましたか,さんぽしたいでしたか,さんぽしましょうでしたか|On se promène dans le parc ? — Oui, promenons-nous.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：あした いっしょに としょかんへ（　）。 B：ええ、いきましょう。|いきませんか|いきましたか,いきたいでしたか,いきましょうでしたか|On va à la bibliothèque ensemble demain ? — Oui, allons-y.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：つかれましたね。ちょっと（　）。 B：ええ、やすみましょう。|やすみませんか|やすみましたか,やすみたいでしたか,やすみましょうでしたか|On est fatigués. On fait une pause ? — Oui, reposons-nous.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：いっしょに おちゃを（　）。 B：ええ、のみましょう。|のみませんか|のみましたか,のみたいでしたか,のみましょうでしたか|On prend un thé ensemble ? — Oui, prenons-en un.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：にちようびに テニスを（　）。 B：すみません、にちようびは ちょっと…。|しませんか|しましたか,したいでしたか,しましょうでしたか|On joue au tennis dimanche ? — Désolé, dimanche ça ne va pas…|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：いっしょに かえり（　）。 B：ええ、かえりましょう。|ませんか|ました,たくない,ません|On rentre ensemble ? — Oui, rentrons.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：こんばん うちへ（　）。 B：ありがとう ございます。|きませんか|きましたか,きたいでしたか,きましょうでしたか|Tu viens chez moi ce soir ? — Merci beaucoup.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：いっしょに うたを うたい（　）。 B：ええ、うたいましょう。|ませんか|ました,たくない,ません|On chante ensemble ? — Oui, chantons.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：いっしょに しゃしんを（　）。 B：いいですね。|とりませんか|とりましたか,とりたいでしたか,とりましょうでしたか|On prend une photo ensemble ? — Bonne idée.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：あした うみで（　）。 B：ええ、およぎましょう。|およぎませんか|およぎましたか,およぎたいでしたか,およぎましょうでしたか|On va nager à la mer demain ? — Oui, nageons.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：いっしょに ばんごはんを つくり（　）。 B：ええ、つくりましょう。|ませんか|ました,たくない,ません|On prépare le dîner ensemble ? — Oui, préparons-le.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：どようびに パーティーを（　）。 B：いいですね、しましょう。|しませんか|しましたか,したいでしたか,しましょうでしたか|Et si on faisait une fête samedi ? — Bonne idée, faisons-la.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：こんど いっしょに やまに（　）。 B：ええ、のぼりましょう。|のぼりませんか|のぼりましたか,のぼりたいでしたか,のぼりましょうでしたか|On gravit une montagne ensemble la prochaine fois ? — Oui, allons-y.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：すこし あるき（　）。 B：ええ、あるきましょう。|ませんか|ました,たくない,ません|On marche un peu ? — Oui, marchons.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+w|A：ここで ちょっと まち（　）。 B：ええ、まちましょう。|ませんか|ました,たくない,ません|On attend un peu ici ? — Oui, attendons.|Radical + ませんか = invitation polie : « et si on… ? / ça vous dirait de… ? ».|ませんか
+e|こうえんに こどもが（　）。|います|あります,です,でした|Il y a des enfants au parc.|います pour les êtres vivants (personnes, animaux).|いる
+e|つくえの うえに ほんが（　）。|あります|います,です,でした|Il y a un livre sur le bureau.|あります pour les choses et les plantes.|ある
+e|にわに いぬが（　）。|います|あります,です,します|Il y a un chien dans le jardin.|Un chien est vivant : います.|いる
+e|きょうは じかんが（　）。|ありません|いません,ではありません,ないでした|Je n'ai pas le temps aujourd'hui.|Négation de あります : ありません. Le temps est une chose : pas いません.|ある
+e|きょうしつに だれ（　）いません。|も|が,を,は|Il n'y a personne dans la salle.|だれも + négation = « personne ». なにも = « rien ».|いる
+e|れいぞうこに なに（　）ありますか。|が|も,を,は|Qu'y a-t-il dans le frigo ?|Question sur ce qui existe : なにが ありますか. なにも ne s'emploie qu'avec une négation.|ある
+e|へやに だれか（　）か。|います|あります,です,します|Il y a quelqu'un dans la pièce ?|Une personne : います.|いる
+e|わたしは きょうだいが ３にん（　）。|います|あります,です,でした|J'ai trois frères et sœurs.|Pour des personnes : います.|いる
+e|あした テストが（　）。|あります|います,です,しました|Demain, il y a un examen.|Un événement (examen, fête) : あります.|ある
+e|いけに さかなが（　）。|います|あります,です,でした|Il y a des poissons dans l'étang.|Les poissons sont vivants : います.|いる
+e|つくえの うえに なにも（　）。|ありません|あります,いません,います|Il n'y a rien sur le bureau.|なにも + négation ; pour des choses : ありません.|ある
+e|ぎんこうは えきの まえ（　）あります。|に|で,を,が|La banque est devant la gare.|Le lieu où se trouve quelque chose prend に.|ある
+e|れいぞうこに ぎゅうにゅうが（　）。|あります|います,です,いました|Il y a du lait dans le frigo.|Une chose : あります.|ある
+e|わたしの うちには ねこが（　）。|います|あります,です,しています|J'ai un chat (il y a un chat chez moi).|Un animal : います.|いる
+e|きのう こうえんで おまつりが（　）。|ありました|いました,でした,あります|Hier, il y avait une fête au parc.|Un événement passé : ありました.|ある
+e|いま じかんが（　）か。|あります|います,です,しました|Tu as le temps maintenant ?|« Avoir du temps » : じかんが あります.|ある
+e|へやに テレビが（　）。|あります|います,です,します|Il y a une télé dans la chambre.|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|かばんの なかに さいふが（　）。|あります|います,です,します|Il y a un portefeuille dans le sac.|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|えきの ちかくに ぎんこうが（　）。|あります|います,です,します|Il y a une banque près de la gare.|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|らいしゅう しけんが（　）。|あります|います,です,します|Il y a un examen la semaine prochaine.|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|あした ともだちの うちで パーティーが（　）。|あります|います,です,します|Demain, il y a une fête chez un ami.|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|あしたは じかんが（　）。|あります|います,です,します|Demain, j'ai du temps.|あります sert aussi à dire « avoir » (du temps, de l'argent, des devoirs).|ある
+e|れいぞうこに なにも（　）。|ありません|いません,あります,です|Il n'y a rien dans le frigo.|Négatif : ありません. Avec なにも : なにも ありません = « il n'y a rien ».|ある
+e|この へやには まどが ふたつ（　）。|あります|います,です,します|Cette pièce a deux fenêtres.|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|にわに おおきい きが（　）。|あります|います,です,します|Il y a un grand arbre dans le jardin.|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|いけの まえに ベンチが（　）。|あります|います,です,します|Il y a un banc devant l'étang.|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|はこの なかに りんごが みっつ（　）。|あります|います,です,します|Il y a trois pommes dans la boîte.|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|えきの まえに こうばんが（　）。|あります|います,です,します|Il y a un poste de police devant la gare.|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|こうえんの となりに ゆうびんきょくが（　）。|あります|います,です,します|Il y a une poste à côté du parc.|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|きのう じしんが（　）。|ありました|いました,でした,あります|Il y a eu un séisme hier.|Passé : ありました. Les événements (fête, séisme) prennent aussi あります.|ある
+e|わたしは おかねが あまり（　）。|ありません|いません,あります,です|Je n'ai pas beaucoup d'argent.|Négatif : ありません. Avec なにも : なにも ありません = « il n'y a rien ».|ある
+e|ほんだなに じしょが（　）か。|あります|います,です,します|Y a-t-il un dictionnaire dans la bibliothèque ?|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|ベッドの したに かばんが（　）。|あります|います,です,します|Il y a un sac sous le lit.|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|この まちには えいがかんが（　）。|あります|います,です,します|Il y a un cinéma dans cette ville.|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|きょうは しゅくだいが たくさん（　）。|あります|います,です,します|Aujourd'hui, j'ai beaucoup de devoirs.|あります sert aussi à dire « avoir » (du temps, de l'argent, des devoirs).|ある
+e|あしたは にちようびですから、じゅぎょうが（　）。|ありません|いません,あります,です|Demain, c'est dimanche, alors il n'y a pas cours.|Négatif : ありません. Avec なにも : なにも ありません = « il n'y a rien ».|ある
+e|すみません、ここに ペンが（　）か。|あります|います,です,します|Excusez-moi, il y a un stylo ici ?|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|トイレは どこに（　）か。|あります|います,です,します|Où sont les toilettes ?|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|えきの まえ（　）ほんやが あります。|に|で,を,へ|Il y a une librairie devant la gare.|Lieu に + chose が + あります / います : l'endroit où se trouve la chose prend に.|ある
+e|テーブルの うえ（　）なにも ありません。|に|で,を,へ|Il n'y a rien sur la table.|Lieu に + chose が + あります / います : l'endroit où se trouve la chose prend に.|ある
+e|かばんの なかに なに（　）ありますか。|が|を,で,へ|Qu'est-ce qu'il y a dans le sac ?|Un mot interrogatif sujet (だれ, なに, どれ, どこ) prend toujours が, jamais は.|ある
+e|ほんや（　）えきの まえに あります。|は|を,で,へ|La librairie est devant la gare.|Chose déjà connue は + lieu に + あります / います : « (la chose) est à… ».|ある
+e|わたしの いえは えきの ちかく（　）あります。|に|で,を,へ|Ma maison est près de la gare.|Chose déjà connue は + lieu に + あります / います : « (la chose) est à… ».|ある
+e|この へやに いすが いくつ（　）か。|あります|います,です,します|Combien de chaises y a-t-il dans cette pièce ?|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|ゆうびんきょくの となりに なにが（　）か。|あります|います,です,します|Qu'y a-t-il à côté de la poste ?|あります s'emploie pour les choses, les plantes et les événements.|ある
+e|きょうしつに がくせいが（　）。|います|あります,です,します|Il y a des élèves dans la classe.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|やねの うえに とりが（　）。|います|あります,です,します|Il y a un oiseau sur le toit.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|わたしは あにが ふたり（　）。|います|あります,です,します|J'ai deux grands frères.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|こうえんに だれも（　）。|いません|ありません,います,です|Il n'y a personne au parc.|Négatif : いません. Avec だれも : だれも いません = « il n'y a personne ».|いる
+e|あそこに おとこの ひとが（　）。|います|あります,です,します|Il y a un homme là-bas.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|ははは いま だいどころに（　）。|います|あります,です,します|Ma mère est dans la cuisine en ce moment.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|きのう うちに だれが（　）か。|いました|ありました,でした,います|Qui était à la maison hier ?|Passé : いました.|いる
+e|かわに さかなが たくさん（　）。|います|あります,です,します|Il y a beaucoup de poissons dans la rivière.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|あの きの うえに さるが（　）。|います|あります,です,します|Il y a un singe dans cet arbre.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|がっこうの まえに おまわりさんが（　）。|います|あります,です,します|Il y a un policier devant l'école.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|わたしには こどもが ひとり（　）。|います|あります,です,します|J'ai un enfant.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|どうぶつえんに パンダが（　）。|います|あります,です,します|Il y a des pandas au zoo.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|ははの となりに あかちゃんが（　）。|います|あります,です,します|Il y a un bébé à côté de ma mère.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|たなかさんは いま どこに（　）か。|います|あります,です,します|Où est M. Tanaka en ce moment ?|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|せんせいは きょうしつに（　）。|います|あります,です,します|Le professeur est dans la classe.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|けさ こうえんに いぬが たくさん（　）。|いました|ありました,でした,います|Ce matin, il y avait beaucoup de chiens au parc.|Passé : いました.|いる
+e|バスの なかに こどもが（　）。|います|あります,です,します|Il y a des enfants dans le bus.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|わたしの いぬは いま にわに（　）。|います|あります,です,します|Mon chien est dans le jardin en ce moment.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|うちには ペットが（　）。|います|あります,です,します|Nous avons un animal à la maison.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|こうえんに こどもが（　）か。|います|あります,です,します|Il y a des enfants au parc ?|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|その へやには だれも（　）。|いません|ありません,います,です|Il n'y a personne dans cette pièce.|Négatif : いません. Avec だれも : だれも いません = « il n'y a personne ».|いる
+e|こうえん（　）こどもが います。|に|で,を,へ|Il y a des enfants au parc.|Lieu に + chose が + あります / います : l'endroit où se trouve la chose prend に.|いる
+e|いけ（　）さかなが います。|に|で,を,へ|Il y a des poissons dans l'étang.|Lieu に + chose が + あります / います : l'endroit où se trouve la chose prend に.|いる
+e|いぬ（　）にわに います。|は|を,で,へ|Le chien est dans le jardin.|Chose déjà connue は + lieu に + あります / います : « (la chose) est à… ».|いる
+e|あそこに だれ（　）いますか。|が|は,を,で|Qui est là-bas ?|Un mot interrogatif sujet (だれ, なに, どれ, どこ) prend toujours が, jamais は.|いる
+e|いすの うえに ねこ（　）います。|が|を,で,へ|Il y a un chat sur la chaise.|Avec あります / います, ce qui existe est marqué par が.|いる
+e|せんせいは どこ（　）いますか。|に|で,を,へ|Où est le professeur ?|Chose déjà connue は + lieu に + あります / います : « (la chose) est à… ».|いる
+e|いもうとは いま こうえん（　）います。|に|で,を,へ|Ma petite sœur est au parc en ce moment.|Chose déjà connue は + lieu に + あります / います : « (la chose) est à… ».|いる
+e|わたしは にほんに ともだちが（　）。|います|あります,です,します|J'ai des amis au Japon.|います s'emploie pour les êtres vivants : personnes et animaux.|いる
+e|おととい こうえんに おおきい いぬが（　）。|いました|ありました,でした,います|Avant-hier, il y avait un grand chien au parc.|Passé : いました.|いる
+d|（　）ほんは だれのですか。|この|これ,ここ,こう|À qui est ce livre ?|この + nom (この ほん). これ s'emploie seul : これは…|この
+d|すみません、トイレは（　）ですか。|どこ|どれ,どの,だれ|Excusez-moi, où sont les toilettes ?|どこ = où. どれ = lequel, だれ = qui.|ここ
+d|A：これは あなたの かさですか。 B：はい、（　）は わたしの かさです。|それ|どれ,あの,そこ|C'est ton parapluie ? — Oui, c'est mon parapluie.|Le parapluie est près de A, donc B dit それ (près de l'interlocuteur).|これ
+d|あの ひとは（　）ですか。|だれ|なに,どれ,どの|Qui est cette personne-là ?|だれ = qui (pour une personne). なに = quoi.|こちら
+d|（　）ペンを かいますか。|どの|どれ,どこ,だれ|Quel stylo achètes-tu ?|どの + nom (どの ペン). どれ s'emploie seul : どれを かいますか.|この
+d|えきは（　）に ありますか。|どこ|どれ,どの,なに|Où est la gare ?|どこに ありますか = où se trouve… ?|ここ
+d|すみません、（　）は いくらですか。|それ|その,どの,こう|Excusez-moi, combien coûte ça ?|それ s'emploie seul ; その doit être suivi d'un nom.|これ
+d|（　）ひとは だれですか。|あの|あれ,あそこ,どこ|Qui est cette personne-là ?|あの + nom (あの ひと).|この
+d|A：ぎんこうは どこですか。 B：（　）です。|あそこ|あの,どの,どれ|Où est la banque ? — Là-bas.|Pour un lieu : ここ / そこ / あそこ.|ここ
+d|この あかい かさと あおい かさと、（　）が いいですか。|どちら|どの,どこ,だれ|Entre le parapluie rouge et le bleu, lequel préfères-tu ?|Pour choisir entre deux : どちら.|こちら
+d|A：（　）かばんが あなたのですか。 B：その くろい かばんです。|どの|どれ,どこ,どう|Quel sac est le tien ? — Ce sac noir.|どの + nom (どの かばん).|この
+d|この ノートは（　）ですか。|だれの|だれ,どれ,どの|À qui est ce cahier ?|だれの = à qui.|こちら
+d|A：あれは なんですか。 B：（　）は ゆうびんきょくです。|あれ|あの,どれ,どの|Qu'est-ce que c'est, là-bas ? — C'est la poste.|On reprend la même chose lointaine : あれ.|これ
+d|（　）へ いきますか。|どこ|どれ,どの,だれ|Où vas-tu ?|どこ = où.|ここ
+d|（　）は わたしの ほんです。|これ|この,どの,あの|Ceci est mon livre.|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|A：（　）は なんですか。 B：それは とけいです。|これ|この,あの,その|Qu'est-ce que c'est ? — C'est une montre.|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|A：それは なんですか。 B：（　）は じしょです。|これ|この,ここ,どの|Qu'est-ce que c'est ? — C'est un dictionnaire.|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|あなたの かさは（　）ですか。|どれ|どの,この,あの|Lequel est ton parapluie ?|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|すみません、（　）を ください。|これ|この,ここ,どの|Excusez-moi, je prends ceci.|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|A：あの たてものは なんですか。 B：（　）は としょかんです。|あれ|あの,どれ,どの|Qu'est-ce que ce bâtiment ? — C'est la bibliothèque.|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|（　）が いちばん やすいですか。|どれ|どの,この,あの|Lequel est le moins cher ?|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|すみません、（　）を みせて ください。|それ|その,どの,あの|Excusez-moi, montrez-moi cela, s'il vous plaît.|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|A：これは だれの かばんですか。 B：（　）は わたしのです。|それ|その,どの,あの|À qui est ce sac ? — C'est le mien.|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|（　）は にほんごで なんですか。|これ|この,どの,あの|Comment dit-on ceci en japonais ?|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|わたしの くつは（　）です。あの くろい くつです。|あれ|あの,どの,その|Mes chaussures, ce sont celles-là. Les noires là-bas.|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|（　）が あなたの くるまですか。|どれ|どの,この,その|Laquelle est ta voiture ?|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|A：（　）に しますか。 B：これに します。|どれ|どの,この,その|Lequel prenez-vous ? — Je prends celui-ci.|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|A：この かさは あなたのですか。 B：いいえ、わたしのは（　）です。|あれ|あの,どの,その|Ce parapluie est à toi ? — Non, le mien, c'est celui-là.|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|（　）は なんの ほんですか。|それ|その,どの,あの|C'est un livre sur quoi, ça ?|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|A：どれが いいですか。 B：（　）が いいです。|これ|この,どの,あの|Lequel est bien ? — Celui-ci.|これ / それ / あれ / どれ s'emploient seuls, jamais suivis d'un nom.|これ
+d|（　）かばんは いくらですか。|この|これ,ここ,こう|Combien coûte ce sac ?|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|（　）みせは やすいです。|あの|あれ,あそこ,ああ|Ce magasin-là n'est pas cher.|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|（　）くつが いいですか。|どの|どれ,どこ,どう|Quelles chaussures veux-tu ?|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|A：その ペンは あなたのですか。 B：はい、（　）ペンは わたしのです。|この|これ,ここ,こう|Ce stylo est à toi ? — Oui, ce stylo est à moi.|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|きのう みた（　）えいがは おもしろかったです。|あの|あれ,あそこ,ああ|Le film qu'on a vu hier était intéressant.|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|（　）りんごを みっつ ください。|その|それ,そこ,そう|Donnez-moi trois de ces pommes, s'il vous plaît.|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|（　）でんしゃが とうきょうへ いきますか。|どの|どれ,どこ,どう|Quel train va à Tokyo ?|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|（　）へやは ひろいですね。|この|これ,ここ,こう|Cette pièce est spacieuse.|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|（　）たかい たてものは なんですか。|あの|あれ,あそこ,ああ|Quel est ce grand bâtiment là-bas ?|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|（　）ひとが たなかさんですか。|どの|どれ,どこ,どう|Laquelle de ces personnes est M. Tanaka ?|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|（　）ほんを かして ください。|その|それ,そこ,そう|Prête-moi ce livre, s'il te plaît.|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|（　）みちを まっすぐ いって ください。|この|これ,ここ,こう|Allez tout droit dans cette rue, s'il vous plaît.|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|A：どの かさですか。 B：（　）あかい かさです。|その|それ,そこ,そう|Quel parapluie ? — Ce parapluie rouge.|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|（　）いろが すきですか。|どの|どれ,どこ,どう|Quelle couleur aimes-tu ?|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|（　）こどもは げんきですね。|あの|あれ,あそこ,ああ|Cet enfant-là est plein d'énergie.|この / その / あの / どの sont toujours suivis d'un nom.|この
+d|（　）は わたしの がっこうです。|ここ|この,どの,こう|Ici, c'est mon école.|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|すみません、ゆうびんきょくは（　）ですか。|どこ|どれ,どの,だれ|Excusez-moi, où est la poste ?|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|A：えきは どこですか。 B：（　）ですよ。あの しろい たてものです。|あそこ|あの,どの,どこ|Où est la gare ? — Là-bas. C'est ce bâtiment blanc.|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|どうぞ、（　）に すわって ください。|ここ|この,どの,こう|Asseyez-vous ici, je vous en prie.|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|すぐ きますから、（　）で まって ください。|そこ|その,どの,そう|J'arrive tout de suite, attendez là, s'il vous plaît.|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|A：ここは どこですか。 B：（　）は きょうとです。|ここ|この,どの,こう|Où sommes-nous ? — Ici, c'est Kyoto.|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|あなたの うちは（　）ですか。|どこ|どれ,どの,だれ|Où est ta maison ?|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|（　）から えきまで あるいて １０ぷんです。|ここ|この,どの,こう|D'ici à la gare, c'est 10 minutes à pied.|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|A：わたしの めがねは どこですか。 B：（　）に ありますよ。あなたの まえです。|そこ|その,どの,そう|Où sont mes lunettes ? — Elles sont là. Devant toi.|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|しょくどうは（　）ですか。|どこ|どれ,どの,だれ|Où est la cantine ?|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|（　）に だれが いますか。|あそこ|あの,どの,ああ|Qui est là-bas ?|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|にほんの（　）に すんで いますか。|どこ|どれ,どの,だれ|Où habites-tu au Japon ?|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|（　）で たばこを すわないで ください。|ここ|この,どの,こう|Ne fumez pas ici, s'il vous plaît.|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|きのう（　）へ いきましたか。|どこ|どれ,どの,だれ|Où es-tu allé hier ?|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|（　）の レストランは おいしいです。|あそこ|あれ,ああ,どれ|Le restaurant là-bas est bon.|ここ / そこ / あそこ / どこ désignent un lieu.|ここ
+d|（　）は たなかさんです。|こちら|この,どの,こう|Je vous présente M. Tanaka.|こちら / そちら / あちら / どちら : version polie, pour une direction, une personne présentée ou un choix entre deux.|こちら
+d|おくには（　）ですか。|どちら|どれ,どの,だれ|De quel pays venez-vous ?|こちら / そちら / あちら / どちら : version polie, pour une direction, une personne présentée ou un choix entre deux.|こちら
+d|エレベーターは（　）です。|あちら|あの,どの,ああ|L'ascenseur est par là.|こちら / そちら / あちら / どちら : version polie, pour une direction, une personne présentée ou un choix entre deux.|こちら
+d|うみと やまと（　）が すきですか。|どちら|どの,どこ,だれ|Tu préfères la mer ou la montagne ?|こちら / そちら / あちら / どちら : version polie, pour une direction, une personne présentée ou un choix entre deux.|こちら
+d|あの かたは（　）ですか。|どなた|どの,どれ,どこ|Qui est cette personne ?|だれ (poli : どなた) = « qui ».|こちら
+d|きのう（　）に あいましたか。|だれ|どれ,どの,どこ|Qui as-tu vu hier ?|だれ (poli : どなた) = « qui ».|こちら
+d|これは（　）の かさですか。|だれ|どれ,どの,どう|À qui est ce parapluie ?|だれ (poli : どなた) = « qui ».|こちら
+d|にほんごの べんきょうは（　）ですか。|どう|どの,どれ,だれ|Comment se passe ton étude du japonais ?|どう = « comment ». どう ですか = « c'est comment ? / que diriez-vous de… ? ».|こちら
+d|きのう うちに（　）が きましたか。|だれ|どの,どう,こう|Qui est venu à la maison hier ?|だれ (poli : どなた) = « qui ».|こちら
+d|きのうの えいがは（　）でしたか。|どう|どの,どれ,だれ|C'était comment, le film d'hier ?|どう = « comment ». どう ですか = « c'est comment ? / que diriez-vous de… ? ».|こちら
+d|はこの なかに（　）が ありますか。|なに|どの,どう,だれ|Qu'y a-t-il dans la boîte ?|なに = « quoi ».|こちら
+d|たんじょうびは（　）ですか。|いつ|どの,どれ,だれ|C'est quand, ton anniversaire ?|いつ = « quand ».|こちら
+d|どうぞ、（　）へ。|こちら|この,どの,こう|Par ici, je vous en prie.|こちら / そちら / あちら / どちら : version polie, pour une direction, une personne présentée ou un choix entre deux.|こちら
+d|おうちは（　）ですか。|どちら|どの,どれ,だれ|Où habitez-vous ?|こちら / そちら / あちら / どちら : version polie, pour une direction, une personne présentée ou un choix entre deux.|こちら
+d|あさごはんに（　）を たべますか。|なに|どの,どう,だれ|Qu'est-ce que tu manges au petit-déjeuner ?|なに = « quoi ».|こちら`;
 const GRAM_THEMES={p1:"Particules は・が・を",p2:"Particules に・で・へ",p3:"Particules と・も・の・や・か",p4:"Particules から・まで・より",v:"Verbes en -ます (passé, négatif)",a:"Adjectifs en い et な",te:"Forme en -て (〜てください…)",w:"Envie et invitation (〜たい, 〜ましょう)",e:"Il y a : あります・います",d:"Démonstratifs (これ, この, どこ…)"};
 const GRAM_KEYS=Object.keys(GRAM_THEMES);
-const GRAM_DATA=GRAM_SRC.split("\n").map((l,i)=>{const [c,q,a,ds,fr,ex]=l.split("|");return {k:"g"+(i+1),t:"gram",c,q,a,ds:ds.split(","),fr,ex,m:q.replace("（　）",a),r:a}})
+// format : point|phrase|réponse|leurres|traduction|explication|sous-point (ex. は, が, を pour p1)
+const GRAM_DATA=GRAM_SRC.split("\n").map(l=>{const [c,q,a,ds,fr,ex,s]=l.split("|");return {k:"g:"+q,t:"gram",c,s,q,a,ds:ds.split(","),fr,ex,m:q.replace("（　）",a),r:a}})
   .sort((x,y)=>GRAM_KEYS.indexOf(x.c)-GRAM_KEYS.indexOf(y.c)); // rangées par point de grammaire
 /* Ligne supplémentaire en fin de grille (nourriture) */
 const PROF_LOT=["肉","魚","卵","食","飲","水"];
@@ -1055,6 +1652,12 @@ function refreshSetup(){
   $("desTxt").textContent=MOD==="kanji"?"Dessiner le kanji au doigt":"Dessiner le kana au doigt";
   document.querySelectorAll(".ex").forEach(b=>b.classList.toggle("sel",b.dataset.ex===prefs.ex));
   document.querySelectorAll("[data-cnt]").forEach(el=>el.textContent=`${masteredCount(el.dataset.cnt)} / ${dataFor(el.dataset.cnt).length}`);
+  const G=MOD==="gram"; // grammaire : seule la liste des points (avec leurs cours) est affichée
+  if(G){prefs.mode="learn";prefs.pick="choose"}
+  $("exBox").style.display=G?"none":"";$("modeBox").style.display=G?"none":"";
+  $("segPick").style.display=G?"none":"";
+  $("pickLabel").textContent=G?"Points de grammaire":"Lot";
+  $("pickLabel").style.marginTop=G?"10px":"";
   const learn=prefs.mode==="learn",cur=learn?prefs.lot:prefs.count;
   document.querySelectorAll("#segMode button").forEach(b=>b.classList.toggle("sel",b.dataset.v===prefs.mode));
   $("countLabel").textContent=learn?"Taille du lot":"Nombre de questions";
@@ -1069,7 +1672,7 @@ function refreshSetup(){
   const left=DATA.length-masteredCount(prefs.ex);
   const nr=picking?pickedRows().length:0;
   $("startBtn").disabled=picking&&nr===0;
-  $("pickHint").textContent=!picking?"":nr===0?(MOD==="gram"?"Touchez au moins un point de grammaire.":"Touchez au moins une ligne."):(MOD==="gram"?`${nr} point${nr>1?"s":""} · ${pickedItems().length} questions.`:`${nr} ligne${nr>1?"s":""} · ${pickedItems().length} ${MODS[MOD].unit}.`);
+  $("pickHint").textContent=!picking?"":nr===0?(MOD==="gram"?"Touchez au moins un point de grammaire.":"Touchez au moins une ligne."):(MOD==="gram"?`${nr} point${nr>1?"s":""} · 10 questions au hasard parmi ${pickedItems().length}.`:`${nr} ligne${nr>1?"s":""} · ${pickedItems().length} ${MODS[MOD].unit}.`);
   $("pickHint").style.display=picking?"":"none";
   $("modeHint").textContent=(learn&&!left?`Tous les ${MODS[MOD].unit} de cet exercice sont maîtrisés : une série de révision sera lancée.`:"");
   $("modeHint").style.display=$("modeHint").textContent?"":"none";
@@ -1834,7 +2437,20 @@ $("kgrid").onclick=e=>{const c=e.target.closest(".cours");if(c){openLesson(c.dat
   else rows.push(r);                                                  // ajouter, sans limite
   prefs.pickRows=rows;savePrefs();refreshSetup()};
 document.querySelectorAll("#segLevel button").forEach(b=>b.onclick=()=>{prefs.level=b.dataset.v;savePrefs();refreshSetup()});
-const launch=()=>prefs.mode==="learn"?startLearn():startSession(buildDeck(prefs.ex,prefs.count));
+const GRAM_N=10; // grammaire : 10 questions tirées au hasard parmi les points choisis
+/* Tirage équilibré : autant de questions pour chaque point choisi,
+   et, dans chaque point, autant pour chaque sous-point (は / が / を…). */
+function gramDeck(items,n){
+  const byC={};items.forEach(it=>{((byC[it.c]=byC[it.c]||{})[it.s]=byC[it.c][it.s]||[]).push(it)});
+  const cs=shuffle(Object.keys(byC)).map(c=>({subs:shuffle(Object.keys(byC[c])).map(s=>shuffle(byC[c][s])),i:0}));
+  const out=[];let ci=0,guard=0;
+  while(out.length<Math.min(n,items.length)&&guard++<1000){
+    const C=cs[ci++%cs.length];
+    for(let t=0;t<C.subs.length;t++){const sub=C.subs[C.i++%C.subs.length];if(sub.length){out.push(sub.pop());break}}
+  }
+  return shuffle(out);
+}
+const launch=()=>MOD==="gram"?(pickedItems().length&&startSession(gramDeck(pickedItems(),GRAM_N))):prefs.mode==="learn"?startLearn():startSession(buildDeck(prefs.ex,prefs.count));
 $("startBtn").onclick=launch;
 $("lessonBack").onclick=back;
 $("lessonPractice").onclick=()=>{prefs.mode="learn";prefs.pick="choose";prefs.pickRows=[GRAM_KEYS.indexOf(curLesson)];savePrefs();startLearn()};

@@ -110,6 +110,10 @@ h1{font-size:25px;margin:0;font-weight:700;letter-spacing:-.01em}
 .field input{font-size:26px}
 .gtheme{display:flex;justify-content:space-between;align-items:center;padding:12px 12px;font-size:15.5px}
 .gtheme small{color:var(--muted);font-size:12.5px}.gtheme small.ok{color:var(--good)}
+.gtheme{flex-direction:column;align-items:flex-start;gap:7px}
+.gsubs{display:flex;flex-wrap:wrap;gap:5px}
+.gsub{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--muted);line-height:1.5}
+.gsub.ok{background:var(--good-soft);color:var(--good)}
 .gtag{font-size:12.5px;color:var(--muted);background:var(--card);border-radius:999px;padding:4px 12px;margin-bottom:14px}
 .blank{display:inline-block;min-width:2.6em;border-bottom:3px solid var(--accent);margin:0 4px;vertical-align:-2px;height:1.1em}
 .choices.gram{grid-template-columns:1fr}
@@ -307,7 +311,6 @@ h1{font-size:25px;margin:0;font-weight:700;letter-spacing:-.01em}
       <div class="meta">
         <b>Grammaire</b>
         <div class="desc" id="gramDesc">Particules, verbes, adjectifs…</div>
-        <div class="bar"><i id="gramBar"></i></div>
       </div>
       <div class="arrow">›</div>
     </button>
@@ -1451,6 +1454,13 @@ d|おうちは（　）ですか。|どちら|どの,どれ,だれ|Où habitez-v
 d|あさごはんに（　）を たべますか。|なに|どの,どう,だれ|Qu'est-ce que tu manges au petit-déjeuner ?|なに = « quoi ».|こちら`;
 const GRAM_THEMES={p1:"Particules は・が・を",p2:"Particules に・で・へ",p3:"Particules と・も・の・や・か",p4:"Particules から・まで・より",v:"Verbes en -ます (passé, négatif)",a:"Adjectifs en い et な",te:"Forme en -て (〜てください…)",w:"Envie et invitation (〜たい, 〜ましょう)",e:"Il y a : あります・います",d:"Démonstratifs (これ, この, どこ…)"};
 const GRAM_KEYS=Object.keys(GRAM_THEMES);
+/* Sous-points de chaque cours (pastilles) : clé interne → libellé affiché */
+const GRAM_SUBS={p1:{"は":"は","が":"が","を":"を"},p2:{"に":"に","で":"で","へ":"へ"},p3:{"と":"と","も":"も","の":"の","や":"や","か":"か"},
+  p4:{"から":"から","まで":"まで","より":"より"},v:{"ます":"〜ます","ません":"〜ません","ました":"〜ました","ませんでした":"〜ませんでした"},
+  a:{"い":"〜い","な":"〜な"},te:{"ください":"〜てください","ないで":"〜ないでください","います":"〜ています","もいい":"〜てもいいですか","enchain":"〜て、（enchaîner）"},
+  w:{"たい":"〜たい","ましょう":"〜ましょう","ましょうか":"〜ましょうか","ませんか":"〜ませんか"},e:{"ある":"あります","いる":"います"},
+  d:{"これ":"これ・それ…","この":"この・その…","ここ":"ここ・そこ…","こちら":"こちら・だれ…"}};
+const SUB_WIN=10,SUB_OK=7; // validé : au moins 7 bonnes réponses sur les 10 dernières de ce sous-point
 // format : point|phrase|réponse|leurres|traduction|explication|sous-point (ex. は, が, を pour p1)
 const GRAM_DATA=GRAM_SRC.split("\n").map(l=>{const [c,q,a,ds,fr,ex,s]=l.split("|");return {k:"g:"+q,t:"gram",c,s,q,a,ds:ds.split(","),fr,ex,m:q.replace("（　）",a),r:a}})
   .sort((x,y)=>GRAM_KEYS.indexOf(x.c)-GRAM_KEYS.indexOf(y.c)); // rangées par point de grammaire
@@ -1559,6 +1569,8 @@ function setModule(m){
 }
 let MOD_SAVED=null;try{MOD_SAVED=sessionStorage.getItem("renshuu:mod")}catch(e){}
 setModule("kanji");
+const subHist=(c,s)=>((STORES.gram.hist||{})[c+":"+s])||[];
+const subOk=(c,s)=>{const h=subHist(c,s);return h.length>=SUB_WIN&&h.slice(-SUB_WIN).filter(Boolean).length>=SUB_OK};
 const save=()=>{try{localStorage.setItem(KEY_GRAM,JSON.stringify(STORES.gram));localStorage.setItem(KEY,JSON.stringify(STORES.kanji));localStorage.setItem(KEY_KANA,JSON.stringify({hira:STORES.hira,kata:STORES.kata,mix:STORES.mix}))}catch(e){}};
 const savePrefs=()=>{try{localStorage.setItem(PREF_GRAM,JSON.stringify(PREFS.gram));localStorage.setItem(PREF,JSON.stringify(PREFS.kanji));localStorage.setItem(PREF_KANA,JSON.stringify({hira:PREFS.hira,kata:PREFS.kata,mix:PREFS.mix}))}catch(e){}};
 const UNLOCK=3;                              // bonnes réponses d'affilée pour passer en difficile
@@ -1607,7 +1619,7 @@ function modPct(m){const st=STORES[m],exs=MODS[m].exs;let t=0,n=0;
 function refreshHome(){
   const pk=modPct("kanji"),pa=Math.round((modPct("hira")+modPct("kata"))/2);
   $("kanjiBar").style.width=pk+"%";$("kanjiDesc").textContent=`${KANJI_DATA.length} kanji · ${pk} % maîtrisés`;
-  const pg=modPct("gram");$("gramBar").style.width=pg+"%";$("gramDesc").textContent=`${GRAM_DATA.length} questions · ${pg} % maîtrisées`;
+  // grammaire : pas de compteur ni de pourcentage, juste la description
   $("kanaBar").style.width=pa+"%";$("kanaDesc").textContent=`Hiragana et katakana · ${pa} % maîtrisés`;
 }
 function levelHint(){
@@ -1631,8 +1643,8 @@ function renderGrid(scrollToSel){
   g.classList.toggle("full",MOD==="gram"); // grammaire : les 10 points visibles d'un coup, sans défilement
   let html="";
   if(MOD==="gram")for(let r=0;r<NROWS;r++){ // grammaire : une ligne = un point de grammaire
-    const its=DATA.filter(d=>d.c===GRAM_KEYS[r]),m=its.filter(isM).length;
-    html+=`<div class="grow-row"><button class="kblock ${sel.includes(r)?"sel":""}" data-r="${r}"><div class="gtheme"><span class="jp">${GRAM_THEMES[GRAM_KEYS[r]]}</span><small class="${m===its.length?"ok":""}">${m}/${its.length}</small></div></button><button class="cours" data-l="${GRAM_KEYS[r]}">Cours</button></div>`;
+    const c=GRAM_KEYS[r],subs=Object.entries(GRAM_SUBS[c]);
+    html+=`<div class="grow-row"><button class="kblock ${sel.includes(r)?"sel":""}" data-r="${r}"><div class="gtheme"><span class="jp">${GRAM_THEMES[c]}</span><div class="gsubs">${subs.map(([s,l])=>{const ok=subOk(c,s);return `<span class="gsub jp ${ok?"ok":""}">${l}${ok?" ✓":""}</span>`}).join("")}</div></div></button><button class="cours" data-l="${GRAM_KEYS[r]}">Cours</button></div>`;
   }
   else for(let r=0;r<NROWS+extraRows().length;r++){
     const its=rowItems(r),x=r>=NROWS?extraRows()[r-NROWS]:null;
@@ -1672,7 +1684,7 @@ function refreshSetup(){
   const left=DATA.length-masteredCount(prefs.ex);
   const nr=picking?pickedRows().length:0;
   $("startBtn").disabled=picking&&nr===0;
-  $("pickHint").textContent=!picking?"":nr===0?(MOD==="gram"?"Touchez au moins un point de grammaire.":"Touchez au moins une ligne."):(MOD==="gram"?`${nr} point${nr>1?"s":""} · 10 questions au hasard parmi ${pickedItems().length}.`:`${nr} ligne${nr>1?"s":""} · ${pickedItems().length} ${MODS[MOD].unit}.`);
+  $("pickHint").textContent=!picking?"":nr===0?(MOD==="gram"?"10 questions par cours. Touchez au moins un cours.":"Touchez au moins une ligne."):(MOD==="gram"?`10 questions par cours · ${nr*10} au total.`:`${nr} ligne${nr>1?"s":""} · ${pickedItems().length} ${MODS[MOD].unit}.`);
   $("pickHint").style.display=picking?"":"none";
   $("modeHint").textContent=(learn&&!left?`Tous les ${MODS[MOD].unit} de cet exercice sont maîtrisés : une série de révision sera lancée.`:"");
   $("modeHint").style.display=$("modeHint").textContent?"":"none";
@@ -1934,6 +1946,7 @@ function record(ok){
   S.lastOk=ok;
   if(ok){S.score++;store[S.ex][it.k]=(level==="hard"?Math.max(cur,UNLOCK):cur)+1;}
   else{store[S.ex][it.k]=0;if(!S.missed.includes(it))S.missed.push(it);}
+  if(it.t==="gram"){const H=STORES.gram.hist=STORES.gram.hist||{},key=it.c+":"+it.s;(H[key]=H[key]||[]).push(ok?1:0);if(H[key].length>SUB_WIN)H[key]=H[key].slice(-SUB_WIN)}
   save();
 }
 function next(){
@@ -2437,7 +2450,7 @@ $("kgrid").onclick=e=>{const c=e.target.closest(".cours");if(c){openLesson(c.dat
   else rows.push(r);                                                  // ajouter, sans limite
   prefs.pickRows=rows;savePrefs();refreshSetup()};
 document.querySelectorAll("#segLevel button").forEach(b=>b.onclick=()=>{prefs.level=b.dataset.v;savePrefs();refreshSetup()});
-const GRAM_N=10; // grammaire : 10 questions tirées au hasard parmi les points choisis
+const GRAM_N=10; // grammaire : 10 questions par cours choisi, tirées au hasard
 /* Tirage équilibré : autant de questions pour chaque point choisi,
    et, dans chaque point, autant pour chaque sous-point (は / が / を…). */
 function gramDeck(items,n){
@@ -2450,7 +2463,7 @@ function gramDeck(items,n){
   }
   return shuffle(out);
 }
-const launch=()=>MOD==="gram"?(pickedItems().length&&startSession(gramDeck(pickedItems(),GRAM_N))):prefs.mode==="learn"?startLearn():startSession(buildDeck(prefs.ex,prefs.count));
+const launch=()=>MOD==="gram"?(pickedItems().length&&startSession(gramDeck(pickedItems(),GRAM_N*pickedRows().length))):prefs.mode==="learn"?startLearn():startSession(buildDeck(prefs.ex,prefs.count));
 $("startBtn").onclick=launch;
 $("lessonBack").onclick=back;
 $("lessonPractice").onclick=()=>{prefs.mode="learn";prefs.pick="choose";prefs.pickRows=[GRAM_KEYS.indexOf(curLesson)];savePrefs();startLearn()};

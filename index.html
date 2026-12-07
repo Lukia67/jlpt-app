@@ -82,6 +82,7 @@ h1{font-size:25px;margin:0;font-weight:700;letter-spacing:-.01em}
 .btn{width:100%;padding:17px;border-radius:16px;font-size:17px;font-weight:600;margin-top:12px;transition:transform .08s}
 .btn-primary{background:var(--accent);color:#fff}
 .btn-ghost{background:var(--card);color:var(--text)}
+.btn:disabled{opacity:.35}
 .btn:active,.choice:active,.module:active,.ex:active,.pill:active{transform:scale(.98)}
 .link{color:var(--muted);font-size:13px;text-decoration:underline;margin:16px auto 0;display:block}
 
@@ -757,10 +758,104 @@ d|すみません、トイレは（　）ですか。|どこ|どれ,どの,だ�
 d|A：これは あなたの かさですか。 B：はい、（　）は わたしの かさです。|それ|どれ,あの,そこ|C'est ton parapluie ? — Oui, c'est mon parapluie.|Le parapluie est près de A, donc B dit それ (près de l'interlocuteur).
 d|あの ひとは（　）ですか。|だれ|なに,どれ,どの|Qui est cette personne-là ?|だれ = qui (pour une personne). なに = quoi.
 d|（　）ペンを かいますか。|どの|どれ,どこ,だれ|Quel stylo achètes-tu ?|どの + nom (どの ペン). どれ s'emploie seul : どれを かいますか.
-d|えきは（　）に ありますか。|どこ|どれ,どの,なに|Où est la gare ?|どこに ありますか = où se trouve… ?`;
+d|えきは（　）に ありますか。|どこ|どれ,どの,なに|Où est la gare ?|どこに ありますか = où se trouve… ?
+p1|これ（　）わたしの ほんです。|は|を,に,で|C'est mon livre.|は annonce de quoi on parle : « ceci, c'est mon livre ».
+p1|あなた（　）なんさいですか。|は|を,に,で|Tu as quel âge ?|は marque le thème : « toi, quel âge as-tu ? ».
+p1|あめ（　）ふって います。|が|を,に,へ|Il pleut.|Pour décrire ce qui se passe (la pluie tombe), le sujet prend が.
+p1|どれ（　）あなたの かさですか。|が|は,を,に|Lequel est ton parapluie ?|Un mot interrogatif sujet (どれ, だれ, なに) prend が, jamais は.
+p1|てがみ（　）かきました。|を|に,が,へ|J'ai écrit une lettre.|Ce que l'on écrit est l'objet du verbe : を.
+p1|まいばん テレビ（　）みます。|を|に,が,へ|Je regarde la télé tous les soirs.|Ce que l'on regarde est l'objet du verbe : を.
+p1|わたしは にほんご（　）わかります。|が|を,で,に|Je comprends le japonais.|わかります prend が pour ce que l'on comprend, pas を.
+p1|たなかさん（　）えが じょうずです。|は|を,に,で|M. Tanaka est doué en dessin.|Structure A は B が じょうず : « A, il est doué en B ».
+p1|やまださんは うた（　）じょうずです。|が|を,に,で|Mme Yamada chante bien.|じょうず prend が pour ce que l'on fait bien.
+p1|ドア（　）あけて ください。|を|が,に,で|Ouvrez la porte, s'il vous plaît.|Ce que l'on ouvre est l'objet du verbe : を.
+p2|にちようびに こうえん（　）あそびました。|で|に,を,へ|Dimanche, j'ai joué au parc.|Le lieu où l'on fait une action prend で.
+p2|８じ（　）がっこうへ いきます。|に|で,を,が|Je vais à l'école à 8 h.|Une heure précise prend に.
+p2|はし（　）ごはんを たべます。|で|に,を,が|Je mange avec des baguettes.|L'outil utilisé prend で.
+p2|らいねん にほん（　）いきたいです。|へ|で,を,が|L'an prochain, je veux aller au Japon.|へ indique la direction. に serait aussi correct.
+p2|うち（　）かえります。|へ|で,を,が|Je rentre à la maison.|La direction où l'on rentre : へ (ou に).
+p2|ともだち（　）でんわします。|に|で,を,や|J'appelle un ami.|La personne à qui l'on téléphone prend に.
+p2|にわ（　）いぬが います。|に|で,を,へ|Il y a un chien dans le jardin.|Avec います / あります, le lieu prend に.
+p2|この ペン（　）なまえを かいて ください。|で|を,が,へ|Écrivez votre nom avec ce stylo.|L'outil (le stylo) prend で.
+p2|レストラン（　）ばんごはんを たべました。|で|に,を,が|J'ai dîné au restaurant.|Le lieu d'une action (dîner) prend で.
+p3|コーヒー（　）こうちゃ、どちらが いいですか。|と|を,で,に|Café ou thé, lequel préférez-vous ?|A と B、どちらが… = on compare deux choses.
+p3|これは にほんご（　）ほんです。|の|が,を,で|C'est un livre de japonais.|の relie deux noms : « un livre de japonais ».
+p3|きのうは だれ（　）きませんでした。|も|が,を,の|Personne n'est venu hier.|だれも + négation = « personne ».
+p3|わたし（　）にほんごの せんせいは やさしいです。|の|が,を,で|Mon professeur de japonais est gentil.|の relie わたし et せんせい : « le professeur de moi ».
+p3|あした、やまださん（　）えいがを みます。|と|を,で,や|Demain, je vois un film avec M. Yamada.|と après une personne = « avec ».
+p3|かばんの なかに ノート（　）ペンや けしゴムが あります。|や|を,で,に|Dans le sac, il y a des cahiers, des stylos, des gommes, etc.|や énumère quelques exemples parmi d'autres.
+p3|あには がくせいです。いもうと（　）がくせいです。|も|を,に,で|Mon grand frère est étudiant. Ma petite sœur aussi.|も = « aussi », à la place de は.
+p3|これは ペンです（　）、えんぴつですか。|か|を,に,で|C'est un stylo ou un crayon ?|Question à choix : …ですか、…ですか.
+p3|あした（　）あさって、ひまですか。|か|を,で,が|Tu es libre demain ou après-demain ?|か entre deux noms = « ou ».
+p4|がっこうは なんじ（　）ですか。|から|を,に,と|L'école commence à quelle heure ?|から = « à partir de » : à partir de quelle heure.
+p4|この みせは よる ９じ（　）です。|まで|を,に,へ|Ce magasin est ouvert jusqu'à 21 h.|まで = « jusqu'à ».
+p4|マリーさんは フランス（　）きました。|から|を,で,と|Marie vient de France.|から indique le point de départ : « de France ».
+p4|おなかが すきました（　）、なにか たべましょう。|から|まで,より,を|J'ai faim, alors mangeons quelque chose.|から après une phrase = « parce que ».
+p4|きょうは きのう（　）さむいです。|より|から,まで,で|Aujourd'hui, il fait plus froid qu'hier.|より = « que » dans une comparaison.
+p4|A：やまと うみと どちら（　）すきですか。 B：うみの ほうが すきです。|が|を,は,に|Tu préfères la montagne ou la mer ? — Je préfère la mer.|どちら est un mot interrogatif sujet : il prend が.
+p4|バス（　）でんしゃの ほうが はやいです。|より|から,まで,で|Le train est plus rapide que le bus.|A より B の ほうが… = « B plus que A ».
+p4|９じ（　）５じまで はたらきます。|から|まで,に,で|Je travaille de 9 h à 17 h.|から… まで = « de… à… ».
+p4|えき（　）あるいて １０ぷんです。|から|を,が,に|C'est à 10 minutes à pied de la gare.|から indique le point de départ.
+v|けさ ７じに（　）。|おきました|おきます,おきません,おきましょう|Ce matin, je me suis levé à 7 h.|けさ (ce matin) demande le passé : -ました.
+v|らいしゅう ともだちと えいがを（　）。|みます|みました,みませんでした,みて|La semaine prochaine, je vois un film avec un ami.|Le futur s'exprime avec le présent en -ます.
+v|きのうは どこへも（　）。|いきませんでした|いきません,いきました,いきます|Hier, je ne suis allé nulle part.|どこへも + négation ; きのう → passé négatif -ませんでした.
+v|わたしは まいにち にほんごを（　）。|べんきょうします|べんきょうしました,べんきょうしませんでした,べんきょうして|J'étudie le japonais tous les jours.|まいにち = habitude → présent en -ます.
+v|おととい デパートで くつを（　）。|かいました|かいます,かいません,かいましょう|Avant-hier, j'ai acheté des chaussures au grand magasin.|おととい (avant-hier) demande le passé.
+v|A：あした パーティーに きますか。 B：いいえ、（　）。|きません|きませんでした,きました,きます|Tu viens à la fête demain ? — Non, je ne viens pas.|La question porte sur demain : réponse au présent négatif -ません.
+v|わたしは コーヒーを ぜんぜん（　）。|のみません|のみます,のみました,のみましょう|Je ne bois pas du tout de café.|ぜんぜん (pas du tout) s'emploie avec une négation.
+v|せんげつ きょうとへ（　）。|いきました|いきます,いきません,いって|Le mois dernier, je suis allé à Kyoto.|せんげつ (le mois dernier) demande le passé.
+v|まいあさ シャワーを（　）。|あびます|あびました,あびませんでした,あびて|Je prends une douche tous les matins.|まいあさ = habitude → présent en -ます.
+v|ゆうべ よく（　）か。|ねました|ねます,ねません,ねて|Tu as bien dormi cette nuit ?|ゆうべ (hier soir, cette nuit) demande le passé.
+a|きのうの テストは（　）です。|やさしかった|やさしい,やさしだった,やさしくて|Le test d'hier était facile.|Passé d'un adjectif en い : やさしい → やさしかった です.
+a|この こうえんは あまり（　）。|しずかじゃありません|しずかです,しずかでした,しずかくないです|Ce parc n'est pas très calme.|Négatif d'un adjectif en な : じゃありません (pas くない).
+a|きのうは（　）でした。|ひま|ひまな,ひまかった,ひまい|Hier, j'étais libre.|Passé d'un adjectif en な : ひま でした.
+a|この へやは ひろくて（　）です。|あかるい|あかるいな,あかるく,あかるくて|Cette pièce est spacieuse et lumineuse.|ひろい → ひろくて relie deux adjectifs en い.
+a|この まちは しずかで（　）です。|きれい|きれいな,きれいい,きれいで|Cette ville est calme et belle.|しずか → しずかで relie à la suite ; きれい garde sa forme devant です.
+a|きのうの えいがは（　）。|おもしろくなかったです|おもしろいでした,おもしろくないでした,おもしろかったでした|Le film d'hier n'était pas intéressant.|Passé négatif d'un adjectif en い : くなかった です.
+a|（　）くるまですね。|あたらしい|あたらしいな,あたらしく,あたらしの|Quelle voiture neuve !|Adjectif en い devant un nom : tel quel, sans な.
+a|この ケーキは とても（　）。|おいしいです|おいしいだ,おいしくです,おいしいでした|Ce gâteau est très bon.|Présent poli d'un adjectif en い : おいしい です.
+a|わたしは さかなが（　）です。|きらい|きらいな,きらくない,きらいだ|Je n'aime pas le poisson.|きらい est un adjectif en な : きらい です (sans な devant です).
+te|すみません、もう いちど（　）ください。|いって|いいて,いう,いった|Pardon, répétez, s'il vous plaît.|いう → いって (う → って).
+te|まどを（　）ください。|あけて|あけって,あける,あけた|Ouvrez la fenêtre, s'il vous plaît.|あける (type たべる) → あけて.
+te|いま ごはんを（　）います。|たべて|たべって,たべる,たべた|Je suis en train de manger.|〜て います = action en cours. たべる → たべて.
+te|あねは ぎんこうで（　）います。|はたらいて|はたらきて,はたらく,はたらいた|Ma grande sœur travaille dans une banque.|はたらく → はたらいて (く → いて).
+te|ここに（　）も いいですか。|すわって|すわりて,すわる,すわった|Je peux m'asseoir ici ?|〜ても いいですか = demander la permission. すわる → すわって.
+te|おふろに（　）、ねます。|はいって|はいりて,はいる,はいった|Je prends mon bain, puis je me couche.|はいる → はいって, pour enchaîner deux actions.
+te|ここで およが（　）ください。|ないで|て,ない,ます|Ne nagez pas ici, s'il vous plaît.|〜ないで ください = interdiction polie.
+te|てがみを（　）から、ねます。|かいて|かきて,かく,かいた|J'écris une lettre, puis je me couche.|〜てから = « après avoir… ». かく → かいて.
+te|でんきを（　）ください。|けして|けすて,けす,けした|Éteignez la lumière, s'il vous plaît.|けす → けして (す → して).
+te|みちが わかりません。ちょっと（　）ください。|おしえて|おしえって,おしえる,おしえた|Je ne connais pas le chemin. Vous pouvez m'indiquer ?|おしえる (type たべる) → おしえて.
+w|あたらしい くつが（　）です。|かいたい|かいましょう,かいませんか,かって|Je veux acheter de nouvelles chaussures.|〜たい です = vouloir. かいます → かいたい です.
+w|A：にもつが おもいです。 B：わたしが（　）か。|もちましょう|もちたい,もって,もちたくない|Les bagages sont lourds. — Je les porte pour vous ?|〜ましょうか = proposer son aide.
+w|こんど いっしょに テニスを し（　）。|ませんか|ました,たくて,まして|La prochaine fois, on joue au tennis ensemble ?|〜ませんか = invitation polie.
+w|わたしは あまり べんきょうし（　）です。|たくない|たい,ましょう,ません|Je n'ai pas très envie d'étudier.|あまり + négation : 〜たくない です.
+w|なつやすみに なにを し（　）ですか。|たい|ましょう,ません,て|Que veux-tu faire pendant les vacances d'été ?|〜たい です = vouloir faire.
+w|A：ひるごはんを たべましょうか。 B：ええ、（　）。|たべましょう|たべたいでした,たべませんか,たべて|On déjeune ? — Oui, mangeons.|On accepte une proposition avec 〜ましょう.
+w|きょうは さむいですから、どこへも いき（　）です。|たくない|たい,ましょう,ません|Il fait froid, donc je ne veux aller nulle part aujourd'hui.|どこへも + négation : 〜たくない です.
+w|かぜを ひきました。きょうは はやく ね（　）です。|たい|ましょう,ませんか,て|J'ai attrapé un rhume. Aujourd'hui, je veux me coucher tôt.|〜たい です = vouloir faire.
+w|あついですね。なにか つめたい ものを のみ（　）。|ましょう|たいでした,て,る|Il fait chaud. Buvons quelque chose de frais.|〜ましょう = proposer de faire ensemble.
+e|へやに だれか（　）か。|います|あります,です,します|Il y a quelqu'un dans la pièce ?|Une personne : います.
+e|わたしは きょうだいが ３にん（　）。|います|あります,です,でした|J'ai trois frères et sœurs.|Pour des personnes : います.
+e|あした テストが（　）。|あります|います,です,しました|Demain, il y a un examen.|Un événement (examen, fête) : あります.
+e|いけに さかなが（　）。|います|あります,です,でした|Il y a des poissons dans l'étang.|Les poissons sont vivants : います.
+e|つくえの うえに なにも（　）。|ありません|あります,いません,います|Il n'y a rien sur le bureau.|なにも + négation ; pour des choses : ありません.
+e|ぎんこうは えきの まえ（　）あります。|に|で,を,が|La banque est devant la gare.|Le lieu où se trouve quelque chose prend に.
+e|れいぞうこに ぎゅうにゅうが（　）。|あります|います,です,いました|Il y a du lait dans le frigo.|Une chose : あります.
+e|わたしの うちには ねこが（　）。|います|あります,です,しています|J'ai un chat (il y a un chat chez moi).|Un animal : います.
+e|きのう こうえんで おまつりが（　）。|ありました|いました,でした,あります|Hier, il y avait une fête au parc.|Un événement passé : ありました.
+e|いま じかんが（　）か。|あります|います,です,しました|Tu as le temps maintenant ?|« Avoir du temps » : じかんが あります.
+d|すみません、（　）は いくらですか。|それ|その,どの,こう|Excusez-moi, combien coûte ça ?|それ s'emploie seul ; その doit être suivi d'un nom.
+d|（　）ひとは だれですか。|あの|あれ,あそこ,どこ|Qui est cette personne-là ?|あの + nom (あの ひと).
+d|A：ぎんこうは どこですか。 B：（　）です。|あそこ|あの,どの,どれ|Où est la banque ? — Là-bas.|Pour un lieu : ここ / そこ / あそこ.
+d|この あかい かさと あおい かさと、（　）が いいですか。|どちら|どの,どこ,だれ|Entre le parapluie rouge et le bleu, lequel préfères-tu ?|Pour choisir entre deux : どちら.
+d|A：（　）かばんが あなたのですか。 B：その くろい かばんです。|どの|どれ,どこ,どう|Quel sac est le tien ? — Ce sac noir.|どの + nom (どの かばん).
+d|この ノートは（　）ですか。|だれの|だれ,どれ,どの|À qui est ce cahier ?|だれの = à qui.
+d|A：あれは なんですか。 B：（　）は ゆうびんきょくです。|あれ|あの,どれ,どの|Qu'est-ce que c'est, là-bas ? — C'est la poste.|On reprend la même chose lointaine : あれ.
+d|（　）へ いきますか。|どこ|どれ,どの,だれ|Où vas-tu ?|どこ = où.`;
 const GRAM_THEMES={p1:"Particules は・が・を",p2:"Particules に・で・へ",p3:"Particules と・も・の・や・か",p4:"Particules から・まで・より",v:"Verbes en -ます (passé, négatif)",a:"Adjectifs en い et な",te:"Forme en -て (〜てください…)",w:"Envie et invitation (〜たい, 〜ましょう)",e:"Il y a : あります・います",d:"Démonstratifs (これ, この, どこ…)"};
-const GRAM_DATA=GRAM_SRC.split("\n").map((l,i)=>{const [c,q,a,ds,fr,ex]=l.split("|");return {k:"g"+(i+1),t:"gram",c,q,a,ds:ds.split(","),fr,ex,m:q.replace("（　）",a),r:a}});
 const GRAM_KEYS=Object.keys(GRAM_THEMES);
+const GRAM_DATA=GRAM_SRC.split("\n").map((l,i)=>{const [c,q,a,ds,fr,ex]=l.split("|");return {k:"g"+(i+1),t:"gram",c,q,a,ds:ds.split(","),fr,ex,m:q.replace("（　）",a),r:a}})
+  .sort((x,y)=>GRAM_KEYS.indexOf(x.c)-GRAM_KEYS.indexOf(y.c)); // rangées par point de grammaire
 /* Ligne supplémentaire en fin de grille (nourriture) */
 const PROF_LOT=["肉","魚","卵","食","飲","水"];
 const EXTRA_ROWS={kanji:[{label:"",ks:PROF_LOT}]};
@@ -868,7 +963,7 @@ setModule("kanji");
 const save=()=>{try{localStorage.setItem(KEY_GRAM,JSON.stringify(STORES.gram));localStorage.setItem(KEY,JSON.stringify(STORES.kanji));localStorage.setItem(KEY_KANA,JSON.stringify({hira:STORES.hira,kata:STORES.kata,mix:STORES.mix}))}catch(e){}};
 const savePrefs=()=>{try{localStorage.setItem(PREF_GRAM,JSON.stringify(PREFS.gram));localStorage.setItem(PREF,JSON.stringify(PREFS.kanji));localStorage.setItem(PREF_KANA,JSON.stringify({hira:PREFS.hira,kata:PREFS.kata,mix:PREFS.mix}))}catch(e){}};
 const UNLOCK=3;                              // bonnes réponses d'affilée pour passer en difficile
-const TARGET={sens:3,lecture:6,dessin:6,gram:3};    // seuil "maîtrisé"
+const TARGET={sens:3,lecture:6,dessin:6,gram:1};    // seuil "maîtrisé"
 const streakOf=(ex,k)=>(store[ex]||{})[k]||0;
 const masteredCount=ex=>dataFor(ex).filter(d=>streakOf(ex,d.k)>=TARGET[ex]).length;
 
@@ -923,15 +1018,10 @@ function levelHint(){
   return ex==="lecture"?(MOD==="kanji"?"Un mot en contexte : écrivez sa lecture en kana.":"Tapez la lecture en romaji."):"Dessinez de mémoire, trait par trait.";
 }
 /* « Choisir mon lot » : grille de 5 kanji par ligne ; on sélectionne lot/5 lignes, pas forcément voisines */
-const maxRows=()=>Math.min(4,Math.max(1,Math.round(prefs.lot/5))); // taille de la présélection par défaut
 const isM=d=>streakOf(prefs.ex,d.k)>=TARGET[prefs.ex];
 function pickedRows(){
-  const max=maxRows();
   let rows=(Array.isArray(prefs.pickRows)?prefs.pickRows:[]).filter(r=>r>=0&&r<NROWS+extraRows().length);
-  if(!rows.length){ // par défaut : les premières lignes qui contiennent des kanji à apprendre
-    const i=DATA.findIndex(d=>!isM(d));let r0=i<0?0:rowOf(i);r0=Math.min(r0,Math.max(0,NROWS-max));
-    rows=Array.from({length:max},(_,k)=>r0+k).filter(r=>r<NROWS);
-  }
+  // rien n'est sélectionné au départ
   return rows;
 }
 const rowItems=r=>r>=NROWS?extraRows()[r-NROWS].ks.map(k=>BYK[k]):ROWKEYS?DATA.filter(d=>d.c===ROWKEYS[r]):DATA.slice(r*5,r*5+5);
@@ -976,7 +1066,8 @@ function refreshSetup(){
   refreshSetup.scroll=false;
   const left=DATA.length-masteredCount(prefs.ex);
   const nr=picking?pickedRows().length:0;
-  $("pickHint").textContent=picking?(MOD==="gram"?`Touchez les points à travailler : ${nr} point${nr>1?"s":""} · ${pickedItems().length} questions.`:`Touchez les lignes à travailler : ${nr} ligne${nr>1?"s":""} · ${pickedItems().length} ${MODS[MOD].unit}.`):"";
+  $("startBtn").disabled=picking&&nr===0;
+  $("pickHint").textContent=!picking?"":nr===0?(MOD==="gram"?"Touchez au moins un point de grammaire.":"Touchez au moins une ligne."):(MOD==="gram"?`${nr} point${nr>1?"s":""} · ${pickedItems().length} questions.`:`${nr} ligne${nr>1?"s":""} · ${pickedItems().length} ${MODS[MOD].unit}.`);
   $("pickHint").style.display=picking?"":"none";
   $("modeHint").textContent=(learn&&!left?`Tous les ${MODS[MOD].unit} de cet exercice sont maîtrisés : une série de révision sera lancée.`:"");
   $("modeHint").style.display=$("modeHint").textContent?"":"none";
@@ -1046,21 +1137,31 @@ ${EX("あした がっこうへ いき<u>ます</u>。","Demain, je vais à l'é
 <h3>Verbes courants du N5</h3>
 <table class="vlist"><tr><th>Dictionnaire</th><th>Forme -ます</th><th>Sens</th></tr>
 ${[["いく","いきます","aller"],["くる","きます","venir"],["かえる","かえります","rentrer"],["する","します","faire"],["たべる","たべます","manger"],["のむ","のみます","boire"],["みる","みます","voir, regarder"],["きく","ききます","écouter"],["よむ","よみます","lire"],["かく","かきます","écrire"],["はなす","はなします","parler"],["かう","かいます","acheter"],["あう","あいます","rencontrer"],["まつ","まちます","attendre"],["おきる","おきます","se lever"],["ねる","ねます","se coucher"],["わかる","わかります","comprendre"],["すむ","すみます","habiter"],["ある","あります","il y a (choses)"],["いる","います","il y a (êtres vivants)"]].map(([a,b,c])=>`<tr><td class="jp">${a}</td><td class="jp">${b}</td><td>${c}</td></tr>`).join("")}</table>`,
-a:`<p>Il y a deux sortes d'adjectifs, qui ne se conjuguent pas pareil.</p>
-<h3>Adjectifs en い (ex. たかい, cher / haut)</h3>
+a:`<p>Il y a deux sortes d'adjectifs, qui ne se conjuguent pas de la même façon.</p>
+<div class="pt"><span class="jp">〜い</span><span class="pr">adjectifs en い</span></div>
+<p>Ils finissent par い. Exemple avec たかい (cher, haut) :</p>
 <table><tr><td>Présent</td><td class="jp">たかいです</td></tr><tr><td>Négatif</td><td class="jp">たかくないです</td></tr>
 <tr><td>Passé</td><td class="jp">たかかったです</td></tr><tr><td>Passé négatif</td><td class="jp">たかくなかったです</td></tr>
 <tr><td>Devant un nom</td><td class="jp">たかい やま</td></tr><tr><td>Pour relier</td><td class="jp">やすくて おいしい</td></tr></table>
 <p class="tip">Exception : いい (bien) → よくないです, よかったです.</p>
-<h3>Adjectifs en な (ex. しずか, calme)</h3>
+${EX("この かばんは <u>たかい</u>です。","Ce sac est cher.")}
+${EX("きのうは <u>さむかった</u>です。","Hier, il faisait froid.")}
+<table class="vlist"><tr><th>Adjectifs en い</th><th>Sens</th></tr><tr><td class="jp">おおきい</td><td>grand</td></tr><tr><td class="jp">ちいさい</td><td>petit</td></tr><tr><td class="jp">たかい</td><td>haut, cher</td></tr><tr><td class="jp">やすい</td><td>bon marché</td></tr><tr><td class="jp">あたらしい</td><td>nouveau</td></tr><tr><td class="jp">ふるい</td><td>vieux (objet)</td></tr><tr><td class="jp">おもしろい</td><td>intéressant, drôle</td></tr><tr><td class="jp">おいしい</td><td>bon (au goût)</td></tr><tr><td class="jp">さむい</td><td>froid (temps)</td></tr><tr><td class="jp">あつい</td><td>chaud (temps)</td></tr><tr><td class="jp">ながい</td><td>long</td></tr><tr><td class="jp">いい</td><td>bien, bon</td></tr></table>
+<div class="pt"><span class="jp">〜な</span><span class="pr">adjectifs en な</span></div>
+<p>Ils prennent な devant un nom. Exemple avec しずか (calme) :</p>
 <table><tr><td>Présent</td><td class="jp">しずかです</td></tr><tr><td>Négatif</td><td class="jp">しずかじゃありません</td></tr>
 <tr><td>Passé</td><td class="jp">しずかでした</td></tr><tr><td>Passé négatif</td><td class="jp">しずかじゃありませんでした</td></tr>
 <tr><td>Devant un nom</td><td class="jp">しずか<u>な</u> こうえん</td></tr><tr><td>Pour relier</td><td class="jp">しずかで きれい</td></tr></table>
 <p class="tip">Pièges : きれい et きらい finissent par い, mais ce sont des adjectifs en な.</p>
-<h3>Adjectifs courants du N5</h3>
-<p><b>En い :</b> <span class="jp">おおきい, ちいさい, たかい, やすい, あたらしい, ふるい, おもしろい, おいしい, さむい, あつい, ながい, いい</span></p>
-<p><b>En な :</b> <span class="jp">しずか, にぎやか, きれい, げんき, ゆうめい, すき, きらい, じょうず, へた, ひま</span></p>`,
-te:`<p>La forme en <b>-て</b> sert à relier des actions et à construire beaucoup de tournures.</p>
+${EX("<u>しずかな</u> こうえんですね。","Quel parc calme !")}
+${EX("この まちは <u>にぎやか</u>です。","Cette ville est animée.")}
+<table class="vlist"><tr><th>Adjectifs en な</th><th>Sens</th></tr><tr><td class="jp">しずか</td><td>calme</td></tr><tr><td class="jp">にぎやか</td><td>animé</td></tr><tr><td class="jp">きれい</td><td>beau, propre</td></tr><tr><td class="jp">げんき</td><td>en forme</td></tr><tr><td class="jp">ゆうめい</td><td>célèbre</td></tr><tr><td class="jp">すき</td><td>aimé (aimer)</td></tr><tr><td class="jp">きらい</td><td>détesté (ne pas aimer)</td></tr><tr><td class="jp">じょうず</td><td>doué</td></tr><tr><td class="jp">へた</td><td>pas doué</td></tr><tr><td class="jp">ひま</td><td>libre, pas occupé</td></tr></table>`,
+te:`<p>La forme en <b>-て</b> est une autre forme du verbe : たべる → <b>たべて</b>, かく → <b>かいて</b>.</p>
+<p>Elle ne s'utilise presque jamais seule : on lui ajoute un petit mot pour dire autre chose. Au N5, elle sert surtout à :</p>
+<ul><li><b>demander poliment</b> : たべて<b>ください</b> (« mangez, s'il vous plaît »)</li>
+<li><b>dire ce qu'on est en train de faire</b> : たべて<b>います</b> (« je suis en train de manger »)</li>
+<li><b>demander la permission</b> : たべて<b>もいいですか</b> (« je peux manger ? »)</li>
+<li><b>enchaîner des actions</b> : たべて、ねます (« je mange, puis je me couche »)</li></ul>
 <h3>Comment la former</h3>
 <table><tr><th>Verbe finit par</th><th>→ て</th><th>Exemple</th></tr>
 <tr><td>-る (type たべる, みる)</td><td class="jp">て</td><td class="jp">たべる → たべて</td></tr>
@@ -1077,27 +1178,41 @@ ${EX("いま あめが ふって <u>います</u>。","Il pleut en ce moment. (a
 ${EX("しゃしんを とって<u>も いいですか</u>。","Je peux prendre une photo ? (permission)")}
 ${EX("ごはんを たべ<u>て</u>、がっこうへ いきます。","Je mange, puis je vais à l'école. (enchaîner)")}
 ${EX("たばこを すわ<u>ないで ください</u>。","Ne fumez pas, s'il vous plaît. (interdiction polie)")}`,
-w:`<p><b>〜たい です</b> = vouloir faire. On remplace ます par たい.</p>
+w:`<div class="pt"><span class="jp">〜たい</span><span class="pr">vouloir</span></div>
+<p>Pour dire ce qu'on veut faire : on remplace ます par たい, puis on ajoute です.</p>
 ${EX("たべます → たべ<u>たい</u>です","je veux manger")}
 ${EX("にほんへ いき<u>たい</u>です。","Je veux aller au Japon.")}
-<p>Négatif : <span class="jp">たべたくないです</span>. L'objet peut prendre が ou を :</p>
+<p>Négatif : たい devient たくない.</p>
+${EX("きょうは どこへも いき<u>たくない</u>です。","Aujourd'hui, je ne veux aller nulle part.")}
+<p>L'objet peut prendre が ou を :</p>
 ${EX("みず<u>が</u> のみたいです。","Je veux boire de l'eau.")}
-<p><b>〜ましょう</b> = « faisons… » (proposer de faire ensemble).</p>
+<div class="pt"><span class="jp">〜ましょう</span><span class="pr">faisons…</span></div>
+<p>Pour proposer de faire quelque chose ensemble.</p>
 ${EX("いっしょに いき<u>ましょう</u>。","Allons-y ensemble.")}
-<p><b>〜ましょうか</b> = proposer son aide : « voulez-vous que… ? »</p>
+<div class="pt"><span class="jp">〜ましょうか</span><span class="pr">je le fais pour vous ?</span></div>
+<p>Pour proposer son aide.</p>
+${EX("にもつを もち<u>ましょうか</u>。","Je porte vos bagages ?")}
 ${EX("まどを あけ<u>ましょうか</u>。","J'ouvre la fenêtre ?")}
-<p><b>〜ませんか</b> = invitation polie : « et si on… ? »</p>
+<div class="pt"><span class="jp">〜ませんか</span><span class="pr">et si on… ?</span></div>
+<p>Pour inviter poliment quelqu'un. On accepte souvent avec 〜ましょう.</p>
 ${EX("いっしょに たべ<u>ませんか</u>。 — ええ、たべましょう。","On mange ensemble ? — Oui, mangeons.")}`,
-e:`<p>Pour dire « il y a » :</p>
-<ul><li><b>あります</b> pour les <b>choses</b> et les plantes</li><li><b>います</b> pour les <b>êtres vivants</b> (personnes, animaux)</li></ul>
+e:`<p>Pour dire « il y a », le japonais utilise deux verbes différents.</p>
+<div class="pt"><span class="jp">あります</span><span class="pr">choses</span></div>
+<p>Pour les objets, les plantes et les événements (une fête, un examen).</p>
 ${EX("つくえの うえに ほんが <u>あります</u>。","Il y a un livre sur le bureau.")}
+${EX("あした テストが <u>あります</u>。","Demain, il y a un examen.")}
+<p>Il sert aussi à dire « avoir » :</p>
+${EX("じかんが <u>ありません</u>。","Je n'ai pas le temps.")}
+<div class="pt"><span class="jp">います</span><span class="pr">êtres vivants</span></div>
+<p>Pour les personnes et les animaux.</p>
 ${EX("こうえんに こどもが <u>います</u>。","Il y a des enfants au parc.")}
-<p>Structure : <span class="jp">lieu に + chose が + あります</span>. Pour dire où se trouve une chose connue : <span class="jp">chose は + lieu に + あります</span>.</p>
-${EX("ほん<u>は</u> つくえの うえ<u>に</u> あります。","Le livre est sur le bureau.")}
-<p>Négatif : ありません / いません.</p>
 ${EX("きょうしつに だれも <u>いません</u>。","Il n'y a personne dans la salle.")}
-<p>あります sert aussi à dire « avoir » :</p>
-${EX("じかんが <u>ありません</u>。","Je n'ai pas le temps.")}`,
+<p class="tip">Négatif : ありません / いません. Avec も : なにも ありません (rien), だれも いません (personne).</p>
+<h3>La structure de la phrase</h3>
+<p>Lieu に + chose が + あります / います :</p>
+${EX("にわ<u>に</u> いぬ<u>が</u> います。","Il y a un chien dans le jardin.")}
+<p>Pour dire où se trouve une chose déjà connue : chose は + lieu に + あります.</p>
+${EX("ほん<u>は</u> つくえの うえ<u>に</u> あります。","Le livre est sur le bureau.")}`,
 d:`<p>Les démonstratifs vont par série : <b>こ</b> (près de moi), <b>そ</b> (près de toi), <b>あ</b> (loin de nous deux), <b>ど</b> (question).</p>
 <table class="demo"><tr><th></th><th>こ</th><th>そ</th><th>あ</th><th>ど</th></tr>
 <tr><td>Chose (seul)</td><td class="jp">これ</td><td class="jp">それ</td><td class="jp">あれ</td><td class="jp">どれ</td></tr>
@@ -1711,9 +1826,9 @@ $("segCount").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(pre
 document.querySelectorAll("#segMode button").forEach(b=>b.onclick=()=>{prefs.mode=b.dataset.v;savePrefs();refreshSetup()});
 document.querySelectorAll("#segPick button").forEach(b=>b.onclick=()=>{prefs.pick=b.dataset.v;savePrefs();refreshSetup.scroll=true;refreshSetup()});
 $("kgrid").onclick=e=>{const c=e.target.closest(".cours");if(c){openLesson(c.dataset.l);return}
-  const b=e.target.closest(".kblock");if(!b)return;const r=+b.dataset.r,max=maxRows();
+  const b=e.target.closest(".kblock");if(!b)return;const r=+b.dataset.r;
   let rows=pickedRows();
-  if(rows.includes(r)){if(rows.length>1)rows=rows.filter(x=>x!==r)}   // retirer une ligne (au moins une reste)
+  if(rows.includes(r))rows=rows.filter(x=>x!==r);                     // retirer une ligne
   else rows.push(r);                                                  // ajouter, sans limite
   prefs.pickRows=rows;savePrefs();refreshSetup()};
 document.querySelectorAll("#segLevel button").forEach(b=>b.onclick=()=>{prefs.level=b.dataset.v;savePrefs();refreshSetup()});

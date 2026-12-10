@@ -1783,7 +1783,7 @@ const SUB_WIN=10,SUB_OK=7; // validé : au moins 7 bonnes réponses sur les 10 d
 const GRAM_DATA=GRAM_SRC.split("\n").map(l=>{const [c,q,a,ds,fr,ex,s]=l.split("|");return {k:"g:"+q,t:"gram",c,s,q,a,ds:ds.split(","),fr,ex,m:q.replace("（　）",a),r:a}})
   .sort((x,y)=>GRAM_KEYS.indexOf(x.c)-GRAM_KEYS.indexOf(y.c)); // rangées par point de grammaire
 /* Ligne supplémentaire en fin de grille (nourriture) */
-const PROF_LOT=["肉","魚","卵","食","飲","水"];
+const PROF_LOT=["肉","魚","卵","食","飲","水","新","小","大","古"];
 const EXTRA_ROWS={kanji:[{label:"",ks:PROF_LOT}]};
 const extraRows=()=>EXTRA_ROWS[MOD]||[];
 let DATA=KANJI_DATA;

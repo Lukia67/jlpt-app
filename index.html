@@ -1994,7 +1994,9 @@ function refreshSetup(){
   document.querySelectorAll("[data-cnt]").forEach(el=>el.textContent=`${masteredCount(el.dataset.cnt)} / ${dataFor(el.dataset.cnt).length}`);
   const G=MOD==="gram"; // grammaire : seule la liste des points (avec leurs cours) est affichée
   if(G){prefs.mode="learn";prefs.pick="choose"}
-  $("exBox").style.display=G?"none":"";$("modeBox").style.display=G?"none":"";
+  const H=MOD==="mix"; // Hardcore : séries uniquement, toujours en difficile
+  if(H){prefs.mode="serie";prefs.level="difficile"}
+  $("exBox").style.display=G?"none":"";$("modeBox").style.display=G||H?"none":"";
   $("segPick").style.display=G?"none":"";
   $("pickLabel").textContent=G?"Points de grammaire":"Lot";
   $("pickLabel").style.marginTop=G?"10px":"";
@@ -2018,7 +2020,7 @@ function refreshSetup(){
   $("modeHint").textContent=(learn&&!left?`Tous les ${MODS[MOD].unit} de cet exercice sont maîtrisés : une série de révision sera lancée.`:"");
   $("modeHint").style.display=$("modeHint").textContent?"":"none";
   document.querySelectorAll("#segLevel button").forEach(b=>b.classList.toggle("sel",b.dataset.v===prefs.level));
-  $("levelBox").style.display=prefs.ex==="sens"||prefs.ex==="gram"?"none":"";
+  $("levelBox").style.display=prefs.ex==="sens"||prefs.ex==="gram"||H?"none":"";
   $("levelHint").textContent=levelHint();
 }
 

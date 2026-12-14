@@ -2500,6 +2500,17 @@ function showFeedback(ok,kind,withCtx,customActions){
   requestAnimationFrame(()=>fb.scrollIntoView({behavior:"smooth",block:"nearest"}));
 }
 
+// Ordinateur : après une réponse, la touche Entrée passe à la question suivante
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||e.repeat||e.isComposing||e.defaultPrevented||shown!=="quiz")return; // l'Entrée qui valide la saisie ne compte pas
+  const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA")&&!t.disabled)return;
+  if(!$("feedback").classList.contains("show")){ // pas encore répondu : Entrée = Valider (clavier de l'appli)
+    const sb=$("submit");if(sb&&sb.offsetParent){e.preventDefault();sb.click()}return;
+  }
+  const nb=$("nextBtn");if(!nb)return;
+  e.preventDefault();nb.click();
+});
+
 /* =====================================================================
    ÉCRITURE : tracés KanjiVG + vérification trait par trait
    ===================================================================== */
